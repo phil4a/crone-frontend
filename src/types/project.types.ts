@@ -44,6 +44,8 @@ export interface ProjectVideos {
 }
 
 export interface Project {
+	isCatalogProject: boolean;
+	price: { perSqm: number; total: number } | null;
 	id: number;
 	globalId?: string;
 	slug: string;

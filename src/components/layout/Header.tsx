@@ -214,7 +214,8 @@ export function Header() {
 					<nav className='mb-10 xl:mb-0 xl:grow'>
 						<ul className='flex flex-col gap-6 xl:flex-row xl:gap-8 justify-center'>
 							{MAIN_MENU.map(item => {
-								const isActive = isActivePath(item.href);
+								const isActive =
+									isActivePath(item.href) || item.submenu?.some(child => isActivePath(child.href));
 								const hasSubmenu = Boolean(item.submenu?.length);
 								const linkClassName = cn(
 									'relative text-lg font-medium uppercase transition-colors after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-beige after:transition-[width] hover:after:w-full xl:text-base text-nowrap',

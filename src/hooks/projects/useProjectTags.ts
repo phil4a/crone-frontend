@@ -5,8 +5,8 @@ export const TAG_SEO_TITLES: Record<string, string> = {
 	'kommercheskaya-nedvizhimost': 'Коммерческие объекты из клееного бруса'
 };
 
-export function useProjectTags() {
-	const { data } = useGetTagsQuery();
+export function useProjectTags(enabled = true) {
+	const { data } = useGetTagsQuery(undefined, { enabled });
 	const tags = data?.tags?.nodes || [];
 
 	const getPageTitle = (tag: string | null) => {

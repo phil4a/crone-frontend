@@ -1,11 +1,13 @@
 'use client';
 
-import { Button } from '@/components/ui/Button';
-import { PAGE } from '@/config/pages.config';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-export function ProjectBackButton() {
+import { Button } from '@/components/ui/Button';
+
+import { PAGE } from '@/config/pages.config';
+
+export function ProjectBackButton({ href = PAGE.OBJECTS }: { href?: string }) {
 	const router = useRouter();
 
 	const handleBack = (e: React.MouseEvent) => {
@@ -19,21 +21,20 @@ export function ProjectBackButton() {
 
 				// Normalize pathnames by removing trailing slashes
 				const referrerPath = referrerUrl.pathname.replace(/\/$/, '');
-				const projectsPath = PAGE.OBJECTS.replace(/\/$/, '');
+				const projectsPath = href.replace(/\/$/, '');
 
 				// Check if referrer is the projects page (same origin and path)
 				if (referrerUrl.origin === currentOrigin && referrerPath === projectsPath) {
 					e.preventDefault(); // Prevent default Link navigation
-					
+
 					if (window.history.length > 1) {
 						router.back();
 					} else {
 						// If opened in new tab, push the full referrer URL to preserve query params
 						router.push(referrerUrl.pathname + referrerUrl.search + referrerUrl.hash);
-
 					}
 				}
-			} catch (error) {
+			} catch {
 				// Invalid referrer or error, let Link handle navigation to PAGE.OBJECTS
 			}
 		}
@@ -44,7 +45,7 @@ export function ProjectBackButton() {
 			<div className='container'>
 				<Button
 					as={Link}
-					href={PAGE.OBJECTS}
+					href={href}
 					variant='outline'
 					className='gap-2'
 					onClick={handleBack}

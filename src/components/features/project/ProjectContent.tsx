@@ -1,6 +1,8 @@
 import { FeedbackForm } from '@/components/common/FeedbackForm';
 import { ViewportLazy } from '@/components/layout/ViewportLazy';
 
+import { PAGE } from '@/config/pages.config';
+
 import { LazyProjectGallery } from './LazyProjectGallery';
 import { LazyProjectRelated } from './LazyProjectRelated';
 import { ProjectBackButton } from './ProjectBackButton';
@@ -59,7 +61,7 @@ export function ProjectContent({ project, relatedProjects = [] }: ProjectContent
 					<LazyProjectRelated relatedProjects={relatedProjects} />
 				</ViewportLazy>
 			)}
-			<ProjectBackButton />
+			<ProjectBackButton href={project.isCatalogProject ? PAGE.CATALOG : PAGE.OBJECTS} />
 		</main>
 	);
 }

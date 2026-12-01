@@ -39,9 +39,10 @@ export function useInfiniteProjects(
 	limit: number = ITEMS_PER_PAGE,
 	filters?: ProjectFiltersData,
 	sort?: ProjectSort,
-	enabled: boolean = true
+	enabled: boolean = true,
+	categoryName = 'project'
 ) {
-	const variables = buildProjectsVariables(limit, filters, sort);
+	const variables = buildProjectsVariables(limit, filters, sort, categoryName);
 
 	const query = useInfiniteGetProjectsQuery(variables, {
 		initialPageParam: { offset: 0 },

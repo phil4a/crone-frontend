@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 
 type FiltersDrawerProps = Omit<ProjectSidebarProps, 'className'>;
 
-export function FiltersDrawer({ filters, onApply, stats }: FiltersDrawerProps) {
+export function FiltersDrawer({ filters, onApply, stats, hideStatus }: FiltersDrawerProps) {
 	const [isOpen, setIsOpen] = useState(false);
 	const sidebarKey = JSON.stringify(filters);
 
@@ -98,6 +98,7 @@ export function FiltersDrawer({ filters, onApply, stats }: FiltersDrawerProps) {
 							filters={filters}
 							onApply={handleApply}
 							stats={stats}
+							hideStatus={hideStatus}
 						/>
 					</div>
 				</div>

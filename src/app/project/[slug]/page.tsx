@@ -190,6 +190,20 @@ export default async function ObjectPage({ params }: TPageSlugProp) {
 		name: project.title,
 		description: project.shortDescription ? buildDescription(project.shortDescription) : undefined,
 		url: canonicalUrl,
+		mainEntity: project.price
+			? {
+					'@type': 'Product',
+					name: `${project.title}: тепловой контур`,
+					image: primaryImage,
+					offers: {
+						'@type': 'Offer',
+						url: canonicalUrl,
+						priceCurrency: 'RUB',
+						price: project.price.total,
+						description: 'Начальная стоимость теплового контура. Не является публичной офертой.'
+					}
+				}
+			: undefined,
 		isPartOf: {
 			'@type': 'WebSite',
 			name: SITE_CONFIG.name,
@@ -213,8 +227,8 @@ export default async function ObjectPage({ params }: TPageSlugProp) {
 				{
 					'@type': 'ListItem',
 					position: 2,
-					name: 'Объекты',
-					item: toAbsoluteUrl(baseUrl, PAGE.OBJECTS)
+					name: project.isCatalogProject ? 'Проекты и цены' : 'Объекты',
+					item: toAbsoluteUrl(baseUrl, project.isCatalogProject ? PAGE.CATALOG : PAGE.OBJECTS)
 				},
 				{
 					'@type': 'ListItem',
@@ -230,7 +244,7 @@ export default async function ObjectPage({ params }: TPageSlugProp) {
 		<>
 			<script
 				type='application/ld+json'
-				dangerouslySetInnerHTML={{ __html: JSON.stringify(ldJson) }}
+				dangerouslySetInnerHTML={{ __html: JSON.stringify(ldJson).replace(/</g, '\\u003c') }}
 			/>
 			<ProjectContent
 				project={project}

@@ -6,6 +6,7 @@ class Page {
 	ABOUT = '/about';
 
 	OBJECTS = '/projects';
+	CATALOG = '/house-projects';
 	OBJECT(path: string) {
 		return `${this.OBJECTS}/${path}`;
 	}
@@ -29,6 +30,7 @@ export const PAGE_INFO = {
 	ABOUT: { href: PAGE.ABOUT, title: 'О компании' },
 	SERVICES: { href: PAGE.SERVICES, title: 'Услуги' },
 	OBJECTS: { href: PAGE.OBJECTS, title: 'Объекты' },
+	CATALOG: { href: PAGE.CATALOG, title: 'Проекты и цены' },
 	ARTICLES: { href: PAGE.ARTICLES, title: 'Полезное' },
 	CONTACTS: { href: PAGE.CONTACTS, title: 'Контакты' }
 } as const;

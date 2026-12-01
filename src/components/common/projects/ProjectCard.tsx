@@ -20,12 +20,14 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
 	return (
 		<li className='relative group flex flex-col w-full'>
-			<Badge
-				variant={project.specs.status === 'Завершен' ? 'done' : 'inProgress'}
-				className='mb-2 absolute top-5 left-5 z-1'
-			>
-				{project.specs.status}
-			</Badge>
+			{!project.isCatalogProject && (
+				<Badge
+					variant={project.specs.status === 'Завершен' ? 'done' : 'inProgress'}
+					className='mb-2 absolute top-5 left-5 z-1'
+				>
+					{project.specs.status}
+				</Badge>
+			)}
 			<div className='absolute top-5 right-5 z-1'>
 				<ProjectLikeClient
 					projectId={project.globalId || String(project.id)}

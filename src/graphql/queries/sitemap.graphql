@@ -1,5 +1,5 @@
 query GetSitemapData {
-	projects: posts(first: 1000, where: { categoryName: "project" }) {
+	projects: posts(first: 1000, where: { categoryName: "project,house-projects" }) {
 		nodes {
 			title
 			slug

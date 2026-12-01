@@ -27,6 +27,11 @@ fragment ProjectFields on Post {
 		...Galleries
 	}
 	projectLikes
+	categories {
+		nodes {
+			slug
+		}
+	}
 	seo {
 		title
 		metaDesc
@@ -70,7 +75,7 @@ fragment Galleries on ProjectFields {
 }
 
 query GetRelatedProjects($tag: String, $notIn: [ID]) {
-	posts(first: 30, where: { categoryName: "project", tag: $tag, notIn: $notIn }) {
+	posts(first: 30, where: { categoryName: "project,house-projects", tag: $tag, notIn: $notIn }) {
 		nodes {
 			...ProjectFields
 		}
@@ -91,13 +96,14 @@ query GetProjects(
 	$projectStatuses: [String]
 	$sort: String
 	$offset: Int
+	$categoryName: String = "project"
 ) {
 	posts(
 		first: $first
 		after: $after
 		where: {
 			tag: $tag
-			categoryName: "project"
+			categoryName: $categoryName
 			minArea: $minArea
 			maxArea: $maxArea
 			floor: $floor
@@ -145,7 +151,7 @@ query GetProjectBySlug($slug: ID!) {
 }
 
 query GetAllProjectSlugs {
-	posts(first: 1000, where: { categoryName: "project" }) {
+	posts(first: 1000, where: { categoryName: "project,house-projects" }) {
 		nodes {
 			slug
 		}
@@ -171,6 +177,13 @@ query GetProjectStats {
 		maxBedrooms
 		minFloor
 		maxFloor
+	}
+}
+
+query GetCatalogDimensions($after: String) {
+	posts(first: 100, after: $after, where: { categoryName: "house-projects" }) {
+		pageInfo { hasNextPage endCursor }
+		nodes { slug title projectFields { area bedrooms floor } }
 	}
 }
 

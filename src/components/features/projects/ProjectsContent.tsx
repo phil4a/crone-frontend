@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useCallback } from 'react';
 
 import { ProjectCardDetailed } from '@/components/common/projects/ProjectCardDetailed';
@@ -12,16 +13,21 @@ import { Button } from '@/components/ui/Button';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
 import { Title } from '@/components/ui/Title';
 
+import { PAGE } from '@/config/pages.config';
 import { ITEMS_PER_PAGE } from '@/config/site.config';
 
 import { useProjectFilters } from '@/hooks/projects/useProjectFilters';
 import { useProjectStats } from '@/hooks/projects/useProjectStats';
+import type { ProjectStats } from '@/hooks/projects/useProjectStats';
 import { useProjectTags } from '@/hooks/projects/useProjectTags';
 import { useInfiniteProjects } from '@/hooks/projects/useProjects';
 import { useInfinitePageLoader } from '@/hooks/useInfinitePageLoader';
 
+import { CatalogText } from './CatalogText';
 import { ProjectsText } from './ProjectsText';
 import { pluralizeProjects } from '@/lib/formatters/pluralize';
+import { catalogFilters } from '@/lib/projects/buildProjectsVariables';
+import { CATALOG_CATEGORY, PRICE_NOTE } from '@/lib/projects/price';
 import { cn } from '@/lib/utils';
 
 const ProjectSortPopoverClient = dynamic(
@@ -32,11 +38,13 @@ const ProjectSortPopoverClient = dynamic(
 	{ ssr: false }
 );
 
-export function ProjectsContent() {
-	const { stats, isReady: isStatsReady } = useProjectStats();
+export function ProjectsContent({ catalogStats }: { catalogStats?: ProjectStats }) {
+	const catalog = !!catalogStats;
+	const globalStats = useProjectStats(!catalog);
+	const stats = catalogStats ?? globalStats.stats;
 	const { page, setPage, tag, filters, sort, setSort, applyFilters, resetTag, setTagFilter } =
 		useProjectFilters(stats);
-	const { tags, getPageTitle } = useProjectTags();
+	const { tags, getPageTitle } = useProjectTags(!catalog);
 	const {
 		projects,
 		totalItems,
@@ -47,7 +55,13 @@ export function ProjectsContent() {
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage
-	} = useInfiniteProjects(ITEMS_PER_PAGE, filters, sort, isStatsReady);
+	} = useInfiniteProjects(
+		ITEMS_PER_PAGE,
+		catalog ? catalogFilters(filters, stats) : filters,
+		sort,
+		catalog || globalStats.isReady,
+		catalog ? CATALOG_CATEGORY : 'project'
+	);
 	const sidebarKey = JSON.stringify(filters);
 	const onPageChange = useCallback((nextPage: number) => setPage(nextPage), [setPage]);
 	const { sentinelRef, containerRef, handleLoadMore } = useInfinitePageLoader<HTMLUListElement>({
@@ -64,7 +78,25 @@ export function ProjectsContent() {
 	return (
 		<main className='pt-38 pb-27 container  min-h-screen'>
 			<HeaderThemeObserver theme='light' />
-			<Title as='h1'>{getPageTitle(tag)}</Title>
+			<Title as='h1'>{catalog ? 'Проекты домов из клееного бруса' : getPageTitle(tag)}</Title>
+			<nav
+				aria-label='Каталоги домов'
+				className='mt-6 flex flex-wrap gap-x-6 gap-y-2 text-brown'
+			>
+				{[
+					[PAGE.OBJECTS, 'Реализованные объекты'],
+					[PAGE.CATALOG, 'Проекты и цены']
+				].map(([href, label]) => (
+					<Link
+						key={href}
+						href={href}
+						aria-current={href === (catalog ? PAGE.CATALOG : PAGE.OBJECTS) ? 'page' : undefined}
+						className='py-1 underline-offset-4 hover:underline aria-[current=page]:underline aria-[current=page]:font-semibold'
+					>
+						{label}
+					</Link>
+				))}
+			</nav>
 
 			<div className='grid grid-cols-1 pt-12 xl:grid-cols-5 gap-8'>
 				<div className='hidden xl:block xl:col-span-1'>
@@ -74,6 +106,7 @@ export function ProjectsContent() {
 						onApply={applyFilters}
 						className='sticky top-32'
 						stats={stats}
+						hideStatus={catalog}
 					/>
 				</div>
 
@@ -82,29 +115,33 @@ export function ProjectsContent() {
 					{/* Top Bar with Tags and Sorting */}
 					<div className='flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8'>
 						{/* Tags */}
-						<div className='flex flex-wrap gap-2'>
-							<Button
-								variant='secondary'
-								size='sm'
-								onClick={resetTag}
-								className={cn(!tag && 'bg-beige text-white font-semibold border-beige')}
-							>
-								Все
-							</Button>
-							{tags.map(t => (
+						{!catalog && (
+							<div className='flex flex-wrap gap-2'>
 								<Button
-									size='sm'
 									variant='secondary'
-									key={t.id}
-									onClick={() => setTagFilter(t.slug || null)}
-									className={cn(tag === t.slug && 'bg-beige text-white font-semibold border-beige')}
+									size='sm'
+									onClick={resetTag}
+									className={cn(!tag && 'bg-beige text-white font-semibold border-beige')}
 								>
-									{t.name}
+									Все
 								</Button>
-							))}
-						</div>
+								{tags.map(t => (
+									<Button
+										size='sm'
+										variant='secondary'
+										key={t.id}
+										onClick={() => setTagFilter(t.slug || null)}
+										className={cn(
+											tag === t.slug && 'bg-beige text-white font-semibold border-beige'
+										)}
+									>
+										{t.name}
+									</Button>
+								))}
+							</div>
+						)}
 
-						<div className='hidden xl:flex'>
+						<div className='hidden xl:flex ml-auto'>
 							<ProjectSortPopoverClient
 								sort={sort}
 								onChange={setSort}
@@ -113,6 +150,7 @@ export function ProjectsContent() {
 					</div>
 					<div className='flex justify-between items-center mb-5'>
 						<FiltersDrawer
+							hideStatus={catalog}
 							filters={filters}
 							onApply={applyFilters}
 							stats={stats}
@@ -196,7 +234,14 @@ export function ProjectsContent() {
 					)}
 				</div>
 			</div>
-			<ProjectsText tag={tag} />
+			{catalog ? (
+				<>
+					<p className='mt-8 text-sm text-dark-gray'>*{PRICE_NOTE}</p>
+					<CatalogText />
+				</>
+			) : (
+				<ProjectsText tag={tag} />
+			)}
 		</main>
 	);
 }

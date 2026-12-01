@@ -11790,7 +11790,7 @@ export type GetPageByUriQueryVariables = Exact<{
 
 export type GetPageByUriQuery = { __typename?: 'RootQuery', page?: { __typename?: 'Page', id: string, databaseId: number, title?: string | null, slug?: string | null, content?: string | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null } | null };
 
-export type ProjectFieldsFragment = { __typename?: 'Post', id: string, databaseId: number, title?: string | null, slug?: string | null, projectLikes?: number | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, projectFields?: { __typename?: 'ProjectFields', area?: string | null, rooms?: string | null, floor?: string | null, bedrooms?: string | null, bathrooms?: string | null, status?: Array<string | null> | null, year?: number | null, city?: string | null, type?: Array<string | null> | null, terrace?: boolean | null, garage?: boolean | null, sauna?: boolean | null, pool?: boolean | null, fireplace?: boolean | null, shortDescription?: string | null, plansGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, processGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, resultGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null, tags?: { __typename?: 'PostToTagConnection', nodes: Array<{ __typename?: 'Tag', name?: string | null, slug?: string | null }> } | null };
+export type ProjectFieldsFragment = { __typename?: 'Post', id: string, databaseId: number, title?: string | null, slug?: string | null, projectLikes?: number | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, projectFields?: { __typename?: 'ProjectFields', area?: string | null, rooms?: string | null, floor?: string | null, bedrooms?: string | null, bathrooms?: string | null, status?: Array<string | null> | null, year?: number | null, city?: string | null, type?: Array<string | null> | null, terrace?: boolean | null, garage?: boolean | null, sauna?: boolean | null, pool?: boolean | null, fireplace?: boolean | null, shortDescription?: string | null, plansGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, processGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, resultGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null } | null, categories?: { __typename?: 'PostToCategoryConnection', nodes: Array<{ __typename?: 'Category', slug?: string | null }> } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null, tags?: { __typename?: 'PostToTagConnection', nodes: Array<{ __typename?: 'Tag', name?: string | null, slug?: string | null }> } | null };
 
 export type GalleriesFragment = { __typename?: 'ProjectFields', plansGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, processGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, resultGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null };
 
@@ -11800,7 +11800,7 @@ export type GetRelatedProjectsQueryVariables = Exact<{
 }>;
 
 
-export type GetRelatedProjectsQuery = { __typename?: 'RootQuery', posts?: { __typename?: 'RootQueryToPostConnection', nodes: Array<{ __typename?: 'Post', id: string, databaseId: number, title?: string | null, slug?: string | null, projectLikes?: number | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, projectFields?: { __typename?: 'ProjectFields', area?: string | null, rooms?: string | null, floor?: string | null, bedrooms?: string | null, bathrooms?: string | null, status?: Array<string | null> | null, year?: number | null, city?: string | null, type?: Array<string | null> | null, terrace?: boolean | null, garage?: boolean | null, sauna?: boolean | null, pool?: boolean | null, fireplace?: boolean | null, shortDescription?: string | null, plansGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, processGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, resultGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null, tags?: { __typename?: 'PostToTagConnection', nodes: Array<{ __typename?: 'Tag', name?: string | null, slug?: string | null }> } | null }> } | null };
+export type GetRelatedProjectsQuery = { __typename?: 'RootQuery', posts?: { __typename?: 'RootQueryToPostConnection', nodes: Array<{ __typename?: 'Post', id: string, databaseId: number, title?: string | null, slug?: string | null, projectLikes?: number | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, projectFields?: { __typename?: 'ProjectFields', area?: string | null, rooms?: string | null, floor?: string | null, bedrooms?: string | null, bathrooms?: string | null, status?: Array<string | null> | null, year?: number | null, city?: string | null, type?: Array<string | null> | null, terrace?: boolean | null, garage?: boolean | null, sauna?: boolean | null, pool?: boolean | null, fireplace?: boolean | null, shortDescription?: string | null, plansGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, processGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, resultGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null } | null, categories?: { __typename?: 'PostToCategoryConnection', nodes: Array<{ __typename?: 'Category', slug?: string | null }> } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null, tags?: { __typename?: 'PostToTagConnection', nodes: Array<{ __typename?: 'Tag', name?: string | null, slug?: string | null }> } | null }> } | null };
 
 export type GetProjectsQueryVariables = Exact<{
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -11816,17 +11816,18 @@ export type GetProjectsQueryVariables = Exact<{
   projectStatuses?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>> | InputMaybe<Scalars['String']['input']>>;
   sort?: InputMaybe<Scalars['String']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
+  categoryName?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-export type GetProjectsQuery = { __typename?: 'RootQuery', posts?: { __typename?: 'RootQueryToPostConnection', found?: number | null, pageInfo: { __typename?: 'RootQueryToPostConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'Post', id: string, databaseId: number, title?: string | null, slug?: string | null, projectLikes?: number | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, projectFields?: { __typename?: 'ProjectFields', area?: string | null, rooms?: string | null, floor?: string | null, bedrooms?: string | null, bathrooms?: string | null, status?: Array<string | null> | null, year?: number | null, city?: string | null, type?: Array<string | null> | null, terrace?: boolean | null, garage?: boolean | null, sauna?: boolean | null, pool?: boolean | null, fireplace?: boolean | null, shortDescription?: string | null, plansGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, processGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, resultGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null, tags?: { __typename?: 'PostToTagConnection', nodes: Array<{ __typename?: 'Tag', name?: string | null, slug?: string | null }> } | null }> } | null };
+export type GetProjectsQuery = { __typename?: 'RootQuery', posts?: { __typename?: 'RootQueryToPostConnection', found?: number | null, pageInfo: { __typename?: 'RootQueryToPostConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'Post', id: string, databaseId: number, title?: string | null, slug?: string | null, projectLikes?: number | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, projectFields?: { __typename?: 'ProjectFields', area?: string | null, rooms?: string | null, floor?: string | null, bedrooms?: string | null, bathrooms?: string | null, status?: Array<string | null> | null, year?: number | null, city?: string | null, type?: Array<string | null> | null, terrace?: boolean | null, garage?: boolean | null, sauna?: boolean | null, pool?: boolean | null, fireplace?: boolean | null, shortDescription?: string | null, plansGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, processGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, resultGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null } | null, categories?: { __typename?: 'PostToCategoryConnection', nodes: Array<{ __typename?: 'Category', slug?: string | null }> } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null, tags?: { __typename?: 'PostToTagConnection', nodes: Array<{ __typename?: 'Tag', name?: string | null, slug?: string | null }> } | null }> } | null };
 
 export type GetProjectBySlugQueryVariables = Exact<{
   slug: Scalars['ID']['input'];
 }>;
 
 
-export type GetProjectBySlugQuery = { __typename?: 'RootQuery', post?: { __typename?: 'Post', content?: string | null, id: string, databaseId: number, title?: string | null, slug?: string | null, projectLikes?: number | null, projectFields?: { __typename?: 'ProjectFields', area?: string | null, rooms?: string | null, floor?: string | null, bedrooms?: string | null, bathrooms?: string | null, status?: Array<string | null> | null, year?: number | null, city?: string | null, type?: Array<string | null> | null, terrace?: boolean | null, garage?: boolean | null, sauna?: boolean | null, pool?: boolean | null, fireplace?: boolean | null, shortDescription?: string | null, projectVideo?: { __typename?: 'AcfMediaItemConnectionEdge', node: { __typename?: 'MediaItem', mediaItemUrl?: string | null } } | null, videoGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', mediaItemUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, plansGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, processGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, resultGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null } | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null, tags?: { __typename?: 'PostToTagConnection', nodes: Array<{ __typename?: 'Tag', name?: string | null, slug?: string | null }> } | null } | null };
+export type GetProjectBySlugQuery = { __typename?: 'RootQuery', post?: { __typename?: 'Post', content?: string | null, id: string, databaseId: number, title?: string | null, slug?: string | null, projectLikes?: number | null, projectFields?: { __typename?: 'ProjectFields', area?: string | null, rooms?: string | null, floor?: string | null, bedrooms?: string | null, bathrooms?: string | null, status?: Array<string | null> | null, year?: number | null, city?: string | null, type?: Array<string | null> | null, terrace?: boolean | null, garage?: boolean | null, sauna?: boolean | null, pool?: boolean | null, fireplace?: boolean | null, shortDescription?: string | null, projectVideo?: { __typename?: 'AcfMediaItemConnectionEdge', node: { __typename?: 'MediaItem', mediaItemUrl?: string | null } } | null, videoGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', mediaItemUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, plansGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, processGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null, resultGallery?: { __typename?: 'AcfMediaItemConnection', nodes: Array<{ __typename?: 'MediaItem', sourceUrl?: string | null, mediaDetails?: { __typename?: 'MediaDetails', height?: number | null, width?: number | null } | null }> } | null } | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, categories?: { __typename?: 'PostToCategoryConnection', nodes: Array<{ __typename?: 'Category', slug?: string | null }> } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null, tags?: { __typename?: 'PostToTagConnection', nodes: Array<{ __typename?: 'Tag', name?: string | null, slug?: string | null }> } | null } | null };
 
 export type GetAllProjectSlugsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -11842,6 +11843,13 @@ export type GetProjectStatsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type GetProjectStatsQuery = { __typename?: 'RootQuery', projectStats?: { __typename?: 'ProjectStats', minArea?: number | null, maxArea?: number | null, minBedrooms?: number | null, maxBedrooms?: number | null, minFloor?: number | null, maxFloor?: number | null } | null };
+
+export type GetCatalogDimensionsQueryVariables = Exact<{
+  after?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type GetCatalogDimensionsQuery = { __typename?: 'RootQuery', posts?: { __typename?: 'RootQueryToPostConnection', pageInfo: { __typename?: 'RootQueryToPostConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'Post', slug?: string | null, title?: string | null, projectFields?: { __typename?: 'ProjectFields', area?: string | null, bedrooms?: string | null, floor?: string | null } | null }> } | null };
 
 export type GetProjectLikesQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -11958,6 +11966,11 @@ export const ProjectFieldsFragmentDoc = `
     ...Galleries
   }
   projectLikes
+  categories {
+    nodes {
+      slug
+    }
+  }
   seo {
     title
     metaDesc
@@ -12253,7 +12266,10 @@ useInfiniteGetPageByUriQuery.getKey = (variables: GetPageByUriQueryVariables) =>
 
 export const GetRelatedProjectsDocument = `
     query GetRelatedProjects($tag: String, $notIn: [ID]) {
-  posts(first: 30, where: {categoryName: "project", tag: $tag, notIn: $notIn}) {
+  posts(
+    first: 30
+    where: {categoryName: "project,house-projects", tag: $tag, notIn: $notIn}
+  ) {
     nodes {
       ...ProjectFields
     }
@@ -12301,11 +12317,11 @@ export const useInfiniteGetRelatedProjectsQuery = <
 useInfiniteGetRelatedProjectsQuery.getKey = (variables?: GetRelatedProjectsQueryVariables) => variables === undefined ? ['GetRelatedProjects.infinite'] : ['GetRelatedProjects.infinite', variables];
 
 export const GetProjectsDocument = `
-    query GetProjects($first: Int, $after: String, $tag: String, $minArea: Float, $maxArea: Float, $floor: Float, $floors: [Float], $minBedrooms: Float, $maxBedrooms: Float, $projectStatus: String, $projectStatuses: [String], $sort: String, $offset: Int) {
+    query GetProjects($first: Int, $after: String, $tag: String, $minArea: Float, $maxArea: Float, $floor: Float, $floors: [Float], $minBedrooms: Float, $maxBedrooms: Float, $projectStatus: String, $projectStatuses: [String], $sort: String, $offset: Int, $categoryName: String = "project") {
   posts(
     first: $first
     after: $after
-    where: {tag: $tag, categoryName: "project", minArea: $minArea, maxArea: $maxArea, floor: $floor, floors: $floors, minBedrooms: $minBedrooms, maxBedrooms: $maxBedrooms, projectStatus: $projectStatus, projectStatuses: $projectStatuses, sort: $sort, offset: $offset}
+    where: {tag: $tag, categoryName: $categoryName, minArea: $minArea, maxArea: $maxArea, floor: $floor, floors: $floors, minBedrooms: $minBedrooms, maxBedrooms: $maxBedrooms, projectStatus: $projectStatus, projectStatuses: $projectStatuses, sort: $sort, offset: $offset}
   ) {
     found
     pageInfo {
@@ -12424,7 +12440,7 @@ useInfiniteGetProjectBySlugQuery.getKey = (variables: GetProjectBySlugQueryVaria
 
 export const GetAllProjectSlugsDocument = `
     query GetAllProjectSlugs {
-  posts(first: 1000, where: {categoryName: "project"}) {
+  posts(first: 1000, where: {categoryName: "project,house-projects"}) {
     nodes {
       slug
     }
@@ -12575,6 +12591,65 @@ export const useInfiniteGetProjectStatsQuery = <
 
 useInfiniteGetProjectStatsQuery.getKey = (variables?: GetProjectStatsQueryVariables) => variables === undefined ? ['GetProjectStats.infinite'] : ['GetProjectStats.infinite', variables];
 
+export const GetCatalogDimensionsDocument = `
+    query GetCatalogDimensions($after: String) {
+  posts(first: 100, after: $after, where: {categoryName: "house-projects"}) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    nodes {
+      slug
+      title
+      projectFields {
+        area
+        bedrooms
+        floor
+      }
+    }
+  }
+}
+    `;
+
+export const useGetCatalogDimensionsQuery = <
+      TData = GetCatalogDimensionsQuery,
+      TError = unknown
+    >(
+      variables?: GetCatalogDimensionsQueryVariables,
+      options?: Omit<UseQueryOptions<GetCatalogDimensionsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetCatalogDimensionsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetCatalogDimensionsQuery, TError, TData>(
+      {
+    queryKey: variables === undefined ? ['GetCatalogDimensions'] : ['GetCatalogDimensions', variables],
+    queryFn: fetcher<GetCatalogDimensionsQuery, GetCatalogDimensionsQueryVariables>(GetCatalogDimensionsDocument, variables),
+    ...options
+  }
+    )};
+
+useGetCatalogDimensionsQuery.getKey = (variables?: GetCatalogDimensionsQueryVariables) => variables === undefined ? ['GetCatalogDimensions'] : ['GetCatalogDimensions', variables];
+
+export const useInfiniteGetCatalogDimensionsQuery = <
+      TData = InfiniteData<GetCatalogDimensionsQuery>,
+      TError = unknown
+    >(
+      variables: GetCatalogDimensionsQueryVariables,
+      options: Omit<UseInfiniteQueryOptions<GetCatalogDimensionsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseInfiniteQueryOptions<GetCatalogDimensionsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useInfiniteQuery<GetCatalogDimensionsQuery, TError, TData>(
+      (() => {
+    const { queryKey: optionsQueryKey, ...restOptions } = options;
+    return {
+      queryKey: optionsQueryKey ?? variables === undefined ? ['GetCatalogDimensions.infinite'] : ['GetCatalogDimensions.infinite', variables],
+      queryFn: (metaData) => fetcher<GetCatalogDimensionsQuery, GetCatalogDimensionsQueryVariables>(GetCatalogDimensionsDocument, {...variables, ...(metaData.pageParam ?? {})})(),
+      ...restOptions
+    }
+  })()
+    )};
+
+useInfiniteGetCatalogDimensionsQuery.getKey = (variables?: GetCatalogDimensionsQueryVariables) => variables === undefined ? ['GetCatalogDimensions.infinite'] : ['GetCatalogDimensions.infinite', variables];
+
 export const GetProjectLikesDocument = `
     query GetProjectLikes($id: ID!, $idType: PostIdType = ID) {
   post(id: $id, idType: $idType) {
@@ -12624,7 +12699,7 @@ useInfiniteGetProjectLikesQuery.getKey = (variables: GetProjectLikesQueryVariabl
 
 export const GetSitemapDataDocument = `
     query GetSitemapData {
-  projects: posts(first: 1000, where: {categoryName: "project"}) {
+  projects: posts(first: 1000, where: {categoryName: "project,house-projects"}) {
     nodes {
       title
       slug

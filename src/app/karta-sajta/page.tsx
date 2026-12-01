@@ -89,7 +89,13 @@ export default async function SitemapPage() {
 									href={PAGE.OBJECTS}
 									className='text-lg md:text-xl font-bold hover:text-brown transition-colors'
 								>
-									Проекты
+									Реализованные объекты
+								</Link>
+								<Link
+									href={PAGE.CATALOG}
+									className='block mt-3 text-lg font-bold hover:text-brown'
+								>
+									Проекты и цены
 								</Link>
 								{projects.length > 0 && (
 									<ul className='mt-3 pl-5 md:pl-8 space-y-2 list-disc list-outside text-dark-gray marker:text-light-beige'>

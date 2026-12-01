@@ -18,8 +18,8 @@ const DEFAULT_STATS: ProjectStats = {
 	maxFloor: 3
 };
 
-export function useProjectStats() {
-	const { data, isLoading, error } = useGetProjectStatsQuery();
+export function useProjectStats(enabled = true) {
+	const { data, isLoading, error } = useGetProjectStatsQuery(undefined, { enabled });
 	const stats = data?.projectStats;
 
 	const normalizedStats: ProjectStats = {

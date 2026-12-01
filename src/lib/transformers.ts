@@ -1,3 +1,4 @@
+import { CATALOG_CATEGORY, getProjectPrice } from './projects/price';
 import {
 	GetArticlesQuery,
 	GetProjectBySlugQuery,
@@ -104,15 +105,13 @@ export function transformProject(post: WPProject): Project {
 	// Cover Image
 	const coverImage = findImageInEmbedded(post.featured_media, embedded);
 
-	// Extract tags from embedded terms
-	// wp:term is an array of arrays of terms. We need to flatten and filter by taxonomy 'post_tag'
-	let tags: string[] = [];
-	if (embedded && embedded['wp:term']) {
-		const terms = embedded['wp:term'].flat();
-		tags = terms.filter((term: any) => term.taxonomy === 'post_tag').map((term: any) => term.slug);
-	}
-
+	const terms: { taxonomy: string; slug: string }[] = embedded?.['wp:term']?.flat() ?? [];
+	const tags = terms.filter(term => term.taxonomy === 'post_tag').map(term => term.slug);
+	const isCatalogProject = terms.some(term => term.taxonomy === 'category' && term.slug === CATALOG_CATEGORY);
+	const area = Number(String(acf.area ?? '').replace(',', '.')) || 0;
 	return {
+		isCatalogProject,
+		price: isCatalogProject ? getProjectPrice(area) : null,
 		id: post.id,
 		slug: post.slug,
 		title: post.title.rendered,
@@ -121,7 +120,7 @@ export function transformProject(post: WPProject): Project {
 		description: post.content?.rendered || '', // Safe access
 		coverImage,
 		specs: {
-			area: parseNumber(acf.area),
+			area,
 			rooms: parseNumber(acf.rooms),
 			floor: parseNumber(acf.floor),
 			bedrooms: parseNumber(acf.bedrooms),
@@ -180,9 +179,13 @@ type GraphQLProject = (GraphQLProjectNode | GraphQLRelatedProjectNode | GraphQLP
 
 export function transformGraphQLProject(post: GraphQLProject): Project {
 	const fields = post.projectFields;
+	const area = Number(String(fields?.area ?? '').replace(',', '.')) || 0;
+	const isCatalogProject = !!post.categories?.nodes.some(node => node.slug === CATALOG_CATEGORY);
 
 	return {
 		id: post.databaseId, // Using databaseId for compatibility
+		isCatalogProject,
+		price: isCatalogProject ? getProjectPrice(area) : null,
 		globalId: post.id,
 		slug: post.slug || '',
 		title: post.title || '',
@@ -199,7 +202,7 @@ export function transformGraphQLProject(post: GraphQLProject): Project {
 				}
 			: null,
 		specs: {
-			area: fields?.area ? parseInt(String(fields.area), 10) || 0 : 0,
+			area,
 			rooms: fields?.rooms ? parseInt(String(fields.rooms), 10) || 0 : 0,
 			floor: fields?.floor ? parseInt(String(fields.floor), 10) || 0 : 0,
 			bedrooms: fields?.bedrooms ? parseInt(String(fields.bedrooms), 10) || 0 : 0,

@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge';
 
 import { ProjectCardIcon } from './ProjectCardIcons';
 import { ProjectImageClient } from './ProjectImage';
+import { ProjectPrice } from './ProjectPrice';
 import { pluralizeFloors } from '@/lib/formatters/pluralize';
 import { Project } from '@/types/project.types';
 
@@ -23,12 +24,14 @@ export function ProjectCardDetailed({ project, index }: ProjectCardDetailedProps
 
 	return (
 		<li className='relative group flex flex-col w-full'>
-			<Badge
-				variant={project.specs.status === 'Завершен' ? 'done' : 'inProgress'}
-				className='mb-2 absolute top-5 left-5 z-1'
-			>
-				{project.specs.status}
-			</Badge>
+			{!project.isCatalogProject && (
+				<Badge
+					variant={project.specs.status === 'Завершен' ? 'done' : 'inProgress'}
+					className='mb-2 absolute top-5 left-5 z-1'
+				>
+					{project.specs.status}
+				</Badge>
+			)}
 			<div className='absolute top-5 right-5 z-1'>
 				<ProjectLikeClient
 					projectId={project.globalId || String(project.id)}
@@ -61,10 +64,15 @@ export function ProjectCardDetailed({ project, index }: ProjectCardDetailedProps
 						{floor === 0 ? null : (
 							<ProjectCardIcon type='floor'>{pluralizeFloors(floor)}</ProjectCardIcon>
 						)}
-						{year === 0 ? null : <ProjectCardIcon type='year'>{year}</ProjectCardIcon>}
-						<ProjectCardIcon type='city'>{city}</ProjectCardIcon>
+						{project.isCatalogProject ? null : (
+							<>
+								{year === 0 ? null : <ProjectCardIcon type='year'>{year}</ProjectCardIcon>}
+								<ProjectCardIcon type='city'>{city}</ProjectCardIcon>
+							</>
+						)}
 					</div>
 					<p className='text-main'>{project.shortDescription}</p>
+					<ProjectPrice price={project.price} />
 				</div>
 			</Link>
 		</li>

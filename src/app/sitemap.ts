@@ -44,6 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const now = new Date();
 
 	const staticUrls: MetadataRoute.Sitemap = [
+		{ url: toAbsoluteUrl(baseUrl, PAGE.CATALOG), changeFrequency: 'weekly', priority: 0.8 },
 		{
 			url: toAbsoluteUrl(baseUrl, PAGE.HOME),
 			lastModified: now,

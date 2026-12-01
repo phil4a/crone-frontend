@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { ProjectFiltersData } from '@/types/filters.types';
 
 export interface ProjectSidebarProps {
+	hideStatus?: boolean;
 	filters: ProjectFiltersData;
 	onApply: (filters: ProjectFiltersData) => void;
 	className?: string;
@@ -25,7 +26,13 @@ export interface ProjectSidebarProps {
 
 const STATUS_OPTIONS = ['В работе', 'Завершен'];
 
-export function ProjectSidebar({ filters, onApply, className, stats }: ProjectSidebarProps) {
+export function ProjectSidebar({
+	filters,
+	onApply,
+	className,
+	stats,
+	hideStatus
+}: ProjectSidebarProps) {
 	const {
 		localFilters,
 		minArea,
@@ -162,46 +169,48 @@ export function ProjectSidebar({ filters, onApply, className, stats }: ProjectSi
 			</div>
 
 			{/* Status */}
-			<div>
-				<h4 className='text-lg font-bold mb-5 text-main'>Статус</h4>
-				<div className='flex flex-col gap-3'>
-					{STATUS_OPTIONS.map(status => (
-						<div
-							key={status}
-							className='flex items-center gap-3 cursor-pointer group w-fit'
-							onClick={() => handleStatusChange(status)}
-						>
+			{!hideStatus && (
+				<div>
+					<h4 className='text-lg font-bold mb-5 text-main'>Статус</h4>
+					<div className='flex flex-col gap-3'>
+						{STATUS_OPTIONS.map(status => (
 							<div
-								className={cn(
-									'w-5 h-5 rounded border flex items-center justify-center transition-colors bg-white',
-									localFilters.status?.includes(status)
-										? 'bg-brown border-brown text-white'
-										: 'border-light-beige group-hover:border-brown'
-								)}
+								key={status}
+								className='flex items-center gap-3 cursor-pointer group w-fit'
+								onClick={() => handleStatusChange(status)}
 							>
-								{localFilters.status?.includes(status) && (
-									<svg
-										width='10'
-										height='8'
-										viewBox='0 0 10 8'
-										fill='none'
-										xmlns='http://www.w3.org/2000/svg'
-									>
-										<path
-											d='M1 3.5L4 6.5L9 1.5'
-											stroke='currentColor'
-											strokeWidth='1.5'
-											strokeLinecap='round'
-											strokeLinejoin='round'
-										/>
-									</svg>
-								)}
+								<div
+									className={cn(
+										'w-5 h-5 rounded border flex items-center justify-center transition-colors bg-white',
+										localFilters.status?.includes(status)
+											? 'bg-brown border-brown text-white'
+											: 'border-light-beige group-hover:border-brown'
+									)}
+								>
+									{localFilters.status?.includes(status) && (
+										<svg
+											width='10'
+											height='8'
+											viewBox='0 0 10 8'
+											fill='none'
+											xmlns='http://www.w3.org/2000/svg'
+										>
+											<path
+												d='M1 3.5L4 6.5L9 1.5'
+												stroke='currentColor'
+												strokeWidth='1.5'
+												strokeLinecap='round'
+												strokeLinejoin='round'
+											/>
+										</svg>
+									)}
+								</div>
+								<span className='text-sm text-brown'>{status}</span>
 							</div>
-							<span className='text-sm text-brown'>{status}</span>
-						</div>
-					))}
+						))}
+					</div>
 				</div>
-			</div>
+			)}
 
 			<Button
 				variant='default'

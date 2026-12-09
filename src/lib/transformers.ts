@@ -53,6 +53,7 @@ export function transformGraphQLArticle(post: GraphQLArticle): Article {
 		content: post.content || '',
 		shortDescription: post.articlesField?.shortDescription || '',
 		date: post.date || '',
+		isSticky: post.isSticky,
 		category: lastCategory
 			? {
 					name: lastCategory.name || '',

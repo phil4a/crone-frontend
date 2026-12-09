@@ -1,3 +1,4 @@
+import { Pin } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -34,6 +35,15 @@ export function ArticleCard({ article }: ArticleCardProps) {
 					<div className='w-full h-full bg-gray-200 flex items-center justify-center text-gray-400'>
 						Нет изображения
 					</div>
+				)}
+				{article.isSticky && (
+					<span
+						className='absolute top-3 right-3 z-10 inline-flex size-9 items-center justify-center rounded-full bg-white text-brown shadow-sm'
+						title='Закреплённая статья'
+					>
+						<Pin className='size-4' aria-hidden='true' />
+						<span className='sr-only'>Закреплённая статья</span>
+					</span>
 				)}
 			</Link>
 

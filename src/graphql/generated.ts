@@ -11750,7 +11750,7 @@ export type LikeProjectMutationVariables = Exact<{
 
 export type LikeProjectMutation = { __typename?: 'RootMutation', likeProject?: { __typename?: 'LikeProjectPayload', likes?: number | null } | null };
 
-export type ArticleFieldsFragment = { __typename?: 'Post', id: string, databaseId: number, title?: string | null, slug?: string | null, date?: string | null, categories?: { __typename?: 'PostToCategoryConnection', nodes: Array<{ __typename?: 'Category', name?: string | null, slug?: string | null }> } | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, articlesField?: { __typename?: 'ArticlesField', shortDescription?: string | null } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null };
+export type ArticleFieldsFragment = { __typename?: 'Post', id: string, databaseId: number, title?: string | null, slug?: string | null, date?: string | null, isSticky: boolean, categories?: { __typename?: 'PostToCategoryConnection', nodes: Array<{ __typename?: 'Category', name?: string | null, slug?: string | null }> } | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, articlesField?: { __typename?: 'ArticlesField', shortDescription?: string | null } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null };
 
 export type GetArticlesQueryVariables = Exact<{
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -11760,14 +11760,14 @@ export type GetArticlesQueryVariables = Exact<{
 }>;
 
 
-export type GetArticlesQuery = { __typename?: 'RootQuery', posts?: { __typename?: 'RootQueryToPostConnection', found?: number | null, pageInfo: { __typename?: 'RootQueryToPostConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'Post', id: string, databaseId: number, title?: string | null, slug?: string | null, date?: string | null, categories?: { __typename?: 'PostToCategoryConnection', nodes: Array<{ __typename?: 'Category', name?: string | null, slug?: string | null }> } | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, articlesField?: { __typename?: 'ArticlesField', shortDescription?: string | null } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null }> } | null };
+export type GetArticlesQuery = { __typename?: 'RootQuery', posts?: { __typename?: 'RootQueryToPostConnection', found?: number | null, pageInfo: { __typename?: 'RootQueryToPostConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'Post', id: string, databaseId: number, title?: string | null, slug?: string | null, date?: string | null, isSticky: boolean, categories?: { __typename?: 'PostToCategoryConnection', nodes: Array<{ __typename?: 'Category', name?: string | null, slug?: string | null }> } | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, articlesField?: { __typename?: 'ArticlesField', shortDescription?: string | null } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null }> } | null };
 
 export type GetArticleBySlugQueryVariables = Exact<{
   slug: Scalars['ID']['input'];
 }>;
 
 
-export type GetArticleBySlugQuery = { __typename?: 'RootQuery', post?: { __typename?: 'Post', content?: string | null, id: string, databaseId: number, title?: string | null, slug?: string | null, date?: string | null, categories?: { __typename?: 'PostToCategoryConnection', nodes: Array<{ __typename?: 'Category', name?: string | null, slug?: string | null }> } | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, articlesField?: { __typename?: 'ArticlesField', shortDescription?: string | null } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null } | null };
+export type GetArticleBySlugQuery = { __typename?: 'RootQuery', post?: { __typename?: 'Post', content?: string | null, id: string, databaseId: number, title?: string | null, slug?: string | null, date?: string | null, isSticky: boolean, categories?: { __typename?: 'PostToCategoryConnection', nodes: Array<{ __typename?: 'Category', name?: string | null, slug?: string | null }> } | null, featuredImage?: { __typename?: 'NodeWithFeaturedImageToMediaItemConnectionEdge', node: { __typename?: 'MediaItem', sourceUrl?: string | null } } | null, articlesField?: { __typename?: 'ArticlesField', shortDescription?: string | null } | null, seo?: { __typename?: 'PostTypeSEO', title?: string | null, metaDesc?: string | null } | null } | null };
 
 export type GetAllArticleSlugsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -11872,6 +11872,7 @@ export const ArticleFieldsFragmentDoc = `
   title
   slug
   date
+  isSticky
   categories {
     nodes {
       name

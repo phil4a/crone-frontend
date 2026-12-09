@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \"console.log\\(JSON.stringify\\(require\\('./package.json'\\).scripts,null,1\\)\\)\")",
+      "Bash(npx tsc *)",
+      "Bash(echo \"TSC_EXIT:$?\")",
+      "Bash(npx eslint *)",
+      "Bash(echo \"LINT_EXIT:$?\")",
+      "PowerShell(Get-Process *)",
+      "WebFetch(domain:raw.githubusercontent.com)"
+    ]
+  }
+}

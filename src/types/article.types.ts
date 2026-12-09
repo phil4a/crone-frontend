@@ -14,6 +14,7 @@ export interface Article {
 	shortDescription: string;
 	coverImage: ArticleImage | null;
 	date: string;
+	isSticky: boolean;
 	category: {
 		name: string;
 		slug: string;

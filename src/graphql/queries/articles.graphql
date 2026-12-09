@@ -4,6 +4,7 @@ fragment ArticleFields on Post {
 	title
 	slug
 	date
+	isSticky
 	categories {
 		nodes {
 			name

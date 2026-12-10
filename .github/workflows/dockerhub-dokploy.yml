@@ -33,8 +33,11 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+        with:
+          buildkitd-flags: --allow-insecure-entitlement network.host
 
       - name: Check WordPress API from runner
+        continue-on-error: true
         run: |
           echo "DNS:"
           getent hosts api.crone-group.ru
@@ -43,11 +46,6 @@ jobs:
           curl -sS -o /dev/null -w "HTTP %{http_code}\n" \
             --connect-timeout 10 \
             https://api.crone-group.ru/graphql
-
-      - name: Check WordPress API from Docker
-        run: |
-          docker run --rm node:20-alpine node -e "require('node:dns').lookup('api.crone-group.ru', (e,a) => { console.log(e || a); process.exit(e ? 1 : 0) })"
-          docker run --rm node:20-alpine node -e "fetch('https://api.crone-group.ru/graphql', {signal: AbortSignal.timeout(10000)}).then(r => { console.log('HTTP', r.status); process.exit(0) }).catch(e => { console.error(e.cause || e); process.exit(1) })"
 
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
@@ -74,10 +72,12 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
+          allow: network.host
           context: .
           file: ./Dockerfile
           push: true
           platforms: linux/amd64
+          network: host
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

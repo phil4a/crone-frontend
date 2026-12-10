@@ -5,6 +5,7 @@ import { createContentExistenceCheck } from './lib/content-existence';
 import { negotiateAccept } from './lib/markdown/accept';
 import { hasMarkdown, markdownPath } from './lib/markdown/paths';
 import { markdownSourceToken } from './lib/markdown/source-token';
+import { markdownUrl } from './lib/markdown/urls';
 import vkRedirects from './redirects/vk-articles.json';
 
 // Карта «старый slug → новый slug» из админки плагина VK Auto Publisher
@@ -35,7 +36,7 @@ const varyAccept = { Vary: 'Accept' };
 
 const htmlSourceHeader = 'x-markdown-source';
 
-async function serveHtml(req: NextRequest) {
+async function serveHtml(req: NextRequest, page: string) {
 	// Next.js replaces Vary while rendering an App Router page. Add Accept
 	// after rendering, keeping the response body streamed.
 	const url = new URL(`http://127.0.0.1:${Number(process.env.PORT || 3000)}`);
@@ -62,6 +63,12 @@ async function serveHtml(req: NextRequest) {
 			if (name.startsWith('x-middleware-')) responseHeaders.delete(name);
 		}
 		responseHeaders.append('Vary', 'Accept');
+		if (upstream.ok && responseHeaders.get('Content-Type')?.startsWith('text/html')) {
+			responseHeaders.append(
+				'Link',
+				`<${markdownUrl(page)}>; rel="alternate"; type="text/markdown"`
+			);
+		}
 		return new NextResponse(upstream.body, { status: upstream.status, headers: responseHeaders });
 	} catch (error) {
 		console.error('[content negotiation] HTML source unavailable', error);
@@ -95,7 +102,7 @@ export async function proxy(req: NextRequest) {
 
 	if (req.headers.get(htmlSourceHeader) !== markdownSourceToken) {
 		const format = negotiateAccept(req.headers.get('accept'));
-		if (format === 'html') return serveHtml(req);
+		if (format === 'html') return serveHtml(req, page);
 
 		if (format === 'unacceptable') {
 			return new NextResponse(null, { status: 406, headers: varyAccept });

@@ -1,15 +1,20 @@
 import { loadMarkdown } from '@/lib/markdown/content';
-import { siteOrigin } from '@/lib/markdown/format';
 import { hasMarkdown, markdownPath } from '@/lib/markdown/paths';
+import { siteOrigin } from '@/lib/markdown/urls';
 
 export const dynamic = 'force-dynamic';
 
 type Context = { params: Promise<{ path: string[] }> };
 
-function response(body: string, status: number, head: boolean) {
+function response(body: string, status: number, head: boolean, htmlUrl?: string) {
 	return new Response(head ? null : body.trim() + '\n', {
 		status,
-		headers: { 'Content-Type': 'text/markdown; charset=utf-8' }
+		headers: {
+			'Content-Type': 'text/markdown; charset=utf-8',
+			...(htmlUrl && {
+				Link: `<${htmlUrl}>; rel="canonical", <${htmlUrl}>; rel="alternate"; type="text/html"`
+			})
+		}
 	});
 }
 
@@ -31,7 +36,7 @@ async function serve(context: Context, head: boolean) {
 	}
 	try {
 		const body = await loadMarkdown(path);
-		return body?.trim() ? response(body, 200, head) : missing();
+		return body?.trim() ? response(body, 200, head, new URL(path, siteOrigin).href) : missing();
 	} catch (error) {
 		console.error('[markdown] failed to load', path, error);
 		return response('# Контент временно недоступен', 502, head);

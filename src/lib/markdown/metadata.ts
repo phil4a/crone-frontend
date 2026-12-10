@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 
-import { siteOrigin } from './format';
-import { markdownPath } from './paths';
+import { markdownUrl } from './urls';
 
 export function markdownAlternates(
 	path: string,
@@ -11,7 +10,7 @@ export function markdownAlternates(
 		...alternates,
 		types: {
 			...alternates?.types,
-			'text/markdown': new URL(markdownPath(path), siteOrigin).href
+			'text/markdown': markdownUrl(path)
 		}
 	};
 }

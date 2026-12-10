@@ -1,10 +1,8 @@
 import { Element, Text, htmlToDOM } from 'html-react-parser';
 
-import { SITE_URL } from '@/config/site.config';
-
 import { hasMarkdown, markdownPath } from './paths';
+import { siteOrigin } from './urls';
 
-export const siteOrigin = new URL(SITE_URL || 'https://crone-group.ru').origin;
 export function linkTarget(href: string, page: string) {
 	try {
 		const url = new URL(href, new URL(page, siteOrigin));

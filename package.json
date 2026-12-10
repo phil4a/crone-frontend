@@ -7,7 +7,9 @@
 		"build": "next build",
 		"start": "next start",
 		"lint": "eslint",
-		"codegen": "graphql-codegen"
+		"codegen": "graphql-codegen",
+		"test:semantics": "node scripts/test-semantic-content.cjs",
+		"check:semantics": "node scripts/check-semantics.cjs"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.6.0",
@@ -41,7 +43,8 @@
 		"tailwind-merge": "^3.4.0",
 		"tailwindcss-animate": "^1.0.7",
 		"zod": "^4.3.6",
-		"zustand": "^5.0.11"
+		"zustand": "^5.0.11",
+		"dom-serializer": "^2.0.0"
 	},
 	"devDependencies": {
 		"@graphql-codegen/cli": "^6.1.1",

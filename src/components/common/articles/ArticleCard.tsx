@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 
 import { formatDate } from '@/lib/formatters/date';
+import { semanticContent } from '@/lib/semantic-content';
 import { Article } from '@/types/article.types';
 
 interface ArticleCardProps {
@@ -41,7 +42,10 @@ export function ArticleCard({ article }: ArticleCardProps) {
 						className='absolute top-3 right-3 z-10 inline-flex size-9 items-center justify-center rounded-full bg-white text-brown shadow-sm'
 						title='Закреплённая статья'
 					>
-						<Pin className='size-4' aria-hidden='true' />
+						<Pin
+							className='size-4'
+							aria-hidden='true'
+						/>
 						<span className='sr-only'>Закреплённая статья</span>
 					</span>
 				)}
@@ -63,13 +67,13 @@ export function ArticleCard({ article }: ArticleCardProps) {
 					</time>
 				</div>
 
-				<h3 className='text-2xl font-normal mb-3 group-hover:text-brown transition-colors'>
+				<h2 className='text-2xl font-normal mb-3 group-hover:text-brown transition-colors'>
 					<Link href={articleUrl}>{article.title}</Link>
-				</h3>
+				</h2>
 
 				<div
 					className='text-gray-600 text-sm mb-6 line-clamp-3 grow'
-					dangerouslySetInnerHTML={{ __html: article.shortDescription }}
+					dangerouslySetInnerHTML={{ __html: semanticContent(article.shortDescription, 3, true) }}
 				/>
 
 				<Button

@@ -3,6 +3,7 @@
 import { parseAsStringEnum, useQueryState } from 'nuqs';
 import { useEffect, useMemo, useRef } from 'react';
 
+import { semanticContent } from '@/lib/semantic-content';
 import { cn } from '@/lib/utils';
 import { FaqCategory } from '@/types/faq.types';
 
@@ -176,9 +177,9 @@ export function FaqTabs({ categories, initialActiveId, className }: FaqTabsProps
 										<details className='group rounded-2xl bg-white border border-light-beige px-5 py-4'>
 											<summary className='cursor-pointer list-none select-none'>
 												<div className='flex items-start justify-between gap-4'>
-													<h3 className='text-lg font-semibold leading-snug'>
+													<h2 className='text-lg font-semibold leading-snug'>
 														<span itemProp='name'>{item.question}</span>
-													</h3>
+													</h2>
 													<span
 														aria-hidden='true'
 														className='mt-0.5 text-dark-gray transition-transform group-open:rotate-180'
@@ -203,7 +204,9 @@ export function FaqTabs({ categories, initialActiveId, className }: FaqTabsProps
 															return (
 																<p
 																	key={index}
-																	dangerouslySetInnerHTML={{ __html: block.html }}
+																	dangerouslySetInnerHTML={{
+																		__html: semanticContent(block.html, 3)
+																	}}
 																/>
 															);
 														}
@@ -216,7 +219,9 @@ export function FaqTabs({ categories, initialActiveId, className }: FaqTabsProps
 																{block.items.map((itemValue, itemIndex) => (
 																	<li
 																		key={itemIndex}
-																		dangerouslySetInnerHTML={{ __html: itemValue.html }}
+																		dangerouslySetInnerHTML={{
+																			__html: semanticContent(itemValue.html, 3)
+																		}}
 																	/>
 																))}
 															</ul>

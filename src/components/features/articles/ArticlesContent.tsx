@@ -4,12 +4,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback } from 'react';
 
 import { ArticleCard } from '@/components/common/articles/ArticleCard';
-import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Button } from '@/components/ui/Button';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
-import { Title } from '@/components/ui/Title';
 
-import { useArticleCategories } from '@/hooks/articles/useArticleCategories';
 import { useInfiniteArticles } from '@/hooks/articles/useArticles';
 import { useInfinitePageLoader } from '@/hooks/useInfinitePageLoader';
 
@@ -32,7 +29,6 @@ export function ArticlesContent() {
 		hasNextPage,
 		isFetchingNextPage
 	} = useInfiniteArticles(ITEMS_PER_PAGE, category);
-	const { categories } = useArticleCategories();
 
 	const setPageParam = useCallback(
 		(nextPage: number) => {
@@ -42,19 +38,6 @@ export function ArticlesContent() {
 		},
 		[router, searchParams]
 	);
-
-	const getTitle = () => {
-		if (category === 'articles') return 'Все статьи';
-		const foundCategory = categories.find(c => c.slug === category);
-		return foundCategory ? foundCategory.name : 'Все статьи';
-	};
-
-	const breadcrumbs = [
-		{ label: 'Статьи', href: '/articles' },
-		category !== 'articles'
-			? { label: getTitle(), href: `/articles?category=${category}` }
-			: { label: '', href: '' }
-	].filter(item => item.label);
 
 	const { sentinelRef, containerRef, handleLoadMore } = useInfinitePageLoader<HTMLDivElement>({
 		itemsPerPage: ITEMS_PER_PAGE,
@@ -70,14 +53,6 @@ export function ArticlesContent() {
 
 	return (
 		<>
-			<Breadcrumbs items={breadcrumbs} />
-
-			<Title
-				as='h1'
-				className='mb-8'
-			>
-				{getTitle()}
-			</Title>
 			{isLoading ? (
 				<div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-12 gap-x-6 mb-12'>
 					<SkeletonLoader

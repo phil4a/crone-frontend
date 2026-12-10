@@ -2,10 +2,16 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { ArticlesContent } from '@/components/features/articles/ArticlesContent';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { Title } from '@/components/ui/Title';
 
 import { PAGE } from '@/config/pages.config';
 import { PAGES_SEO } from '@/config/seo.config';
 import { SITE_URL } from '@/config/site.config';
+
+import { client } from '@/api/graphql';
+
+import { GetChildCategoriesDocument, type GetChildCategoriesQuery } from '@/graphql/generated';
 
 export { ArticlesContent } from '@/components/features/articles/ArticlesContent';
 
@@ -60,10 +66,38 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 	};
 }
 
-export default async function ArticlesPage() {
+export default async function ArticlesPage({ searchParams }: PageProps) {
+	const params = await searchParams;
+	const category = typeof params.category === 'string' ? params.category : 'articles';
+	const data =
+		category !== 'articles'
+			? await client
+					.request<GetChildCategoriesQuery>(GetChildCategoriesDocument, {
+						slug: 'articles'
+					})
+					.catch(() => null)
+			: null;
+	const title =
+		data?.category?.children?.nodes?.find(node => node?.slug === category)?.name || 'Все статьи';
 	return (
-		<Suspense fallback={<div className='h-screen' />}>
-			<ArticlesContent />
-		</Suspense>
+		<>
+			<Breadcrumbs
+				items={[
+					{ label: 'Статьи', href: '/articles' },
+					...(category !== 'articles'
+						? [{ label: title, href: '/articles?category=' + encodeURIComponent(category) }]
+						: [])
+				]}
+			/>
+			<Title
+				as='h1'
+				className='mb-8'
+			>
+				{title}
+			</Title>
+			<Suspense fallback={<div className='h-screen' />}>
+				<ArticlesContent />
+			</Suspense>
+		</>
 	);
 }

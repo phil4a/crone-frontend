@@ -44,9 +44,9 @@ export function ContactsInfo() {
 							<MarkerIcon />
 							<span className='font-light text-base'>Адрес</span>
 						</Badge>
-						<h4 className='text-lg font-bold leading-tight md:text-2xl'>
+						<h2 className='text-lg font-bold leading-tight md:text-2xl'>
 							{SITE_CONFIG.contacts.address}
-						</h4>
+						</h2>
 						<p className='mt-2 mb-4'>Время работы: пн-пт 9:00 — 18:00</p>
 						<Link
 							className='text-lg font-medium uppercase text-nowrap text-main underline'

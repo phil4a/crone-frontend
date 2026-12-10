@@ -1,8 +1,10 @@
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { Suspense } from 'react';
 
 import { ProjectsContent } from '@/components/features/projects/ProjectsContent';
+import { ProjectsPageFrame } from '@/components/features/projects/ProjectsPageFrame';
 import { ProjectsSkeleton } from '@/components/features/projects/ProjectsSkeleton';
 
 import { PAGE } from '@/config/pages.config';
@@ -45,6 +47,7 @@ async function getDimensions() {
 }
 
 export default async function HouseProjectsPage() {
+	await connection();
 	const nodes = await getDimensions();
 	const bounds = (field: 'area' | 'floor' | 'bedrooms') => {
 		const values = nodes.flatMap(node => {
@@ -86,9 +89,11 @@ export default async function HouseProjectsPage() {
 				type='application/ld+json'
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(list).replace(/</g, '\\u003c') }}
 			/>
-			<Suspense fallback={<ProjectsSkeleton title={title} />}>
-				<ProjectsContent catalogStats={stats} />
-			</Suspense>
+			<ProjectsPageFrame catalog>
+				<Suspense fallback={<ProjectsSkeleton />}>
+					<ProjectsContent catalogStats={stats} />
+				</Suspense>
+			</ProjectsPageFrame>
 		</HydrationBoundary>
 	);
 }

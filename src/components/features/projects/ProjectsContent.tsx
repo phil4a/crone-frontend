@@ -8,10 +8,8 @@ import { ProjectCardDetailed } from '@/components/common/projects/ProjectCardDet
 import { FiltersDrawer } from '@/components/features/projects/FiltersDrawer';
 import { ProjectSkeletonLoader } from '@/components/features/projects/ProjectSkeletonLoader';
 import { ProjectSidebar } from '@/components/features/projects/ProjectsSidebar';
-import { HeaderThemeObserver } from '@/components/layout/HeaderThemeObserver';
 import { Button } from '@/components/ui/Button';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
-import { Title } from '@/components/ui/Title';
 
 import { PAGE } from '@/config/pages.config';
 import { ITEMS_PER_PAGE } from '@/config/site.config';
@@ -44,7 +42,7 @@ export function ProjectsContent({ catalogStats }: { catalogStats?: ProjectStats 
 	const stats = catalogStats ?? globalStats.stats;
 	const { page, setPage, tag, filters, sort, setSort, applyFilters, resetTag, setTagFilter } =
 		useProjectFilters(stats);
-	const { tags, getPageTitle } = useProjectTags(!catalog);
+	const { tags } = useProjectTags(!catalog);
 	const {
 		projects,
 		totalItems,
@@ -76,9 +74,7 @@ export function ProjectsContent({ catalogStats }: { catalogStats?: ProjectStats 
 	});
 
 	return (
-		<main className='pt-38 pb-27 container  min-h-screen'>
-			<HeaderThemeObserver theme='light' />
-			<Title as='h1'>{catalog ? 'Проекты домов из клееного бруса' : getPageTitle(tag)}</Title>
+		<>
 			<nav
 				aria-label='Каталоги домов'
 				className='mt-6 flex flex-wrap gap-x-6 gap-y-2 text-brown'
@@ -242,6 +238,6 @@ export function ProjectsContent({ catalogStats }: { catalogStats?: ProjectStats 
 			) : (
 				<ProjectsText tag={tag} />
 			)}
-		</main>
+		</>
 	);
 }

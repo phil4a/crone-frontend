@@ -80,7 +80,7 @@ export function AboutTeam() {
 									/>
 								</div>
 								<div className='flex flex-col text-left'>
-									<h4 className='text-xl font-bold text-main mb-2'>{member.name}</h4>
+									<h3 className='text-xl font-bold text-main mb-2'>{member.name}</h3>
 									<p className='text-sm text-dark-gray mb-2'>{member.position}</p>
 									<div className='flex items-center gap-3 mb-4'>
 										{member.messengers?.map((messenger, index) => (

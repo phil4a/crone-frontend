@@ -66,7 +66,7 @@ export function ContactsMap() {
 					const infoWindow = new InfoWindow({
 						content: `
 							<div style="padding: 10px; padding-right: 25px;">
-								<h5 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Крона Групп</h5>
+								<p style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Крона Групп</p>
 								<p style="font-size: 14px;">${title}</p>
 							</div>
 						`

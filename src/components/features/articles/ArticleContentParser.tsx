@@ -2,6 +2,7 @@ import parse, { DOMNode, Element, attributesToProps, domToReact } from 'html-rea
 
 import { ArticleGallery } from '@/components/features/articles/ArticleGallery';
 
+import { semanticContent } from '@/lib/semantic-content';
 import { ProjectImage } from '@/types/project.types';
 
 function extractImageFromNode(node: Element, id: number): ProjectImage | null {
@@ -44,7 +45,7 @@ function extractImageFromNode(node: Element, id: number): ProjectImage | null {
 				}
 			}
 		}
-	} catch (e) {
+	} catch {
 		console.warn('Failed to parse image URL', cleanSrc);
 	}
 
@@ -112,5 +113,5 @@ export function ArticleContentParser({ content }: ArticleContentParserProps) {
 		}
 	};
 
-	return <>{parse(content, options)}</>;
+	return <>{parse(semanticContent(content), options)}</>;
 }

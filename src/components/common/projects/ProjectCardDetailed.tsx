@@ -12,9 +12,14 @@ import { Project } from '@/types/project.types';
 interface ProjectCardDetailedProps {
 	project: Project;
 	index?: number;
+	headingLevel?: 'h2' | 'h3';
 }
 
-export function ProjectCardDetailed({ project, index }: ProjectCardDetailedProps) {
+export function ProjectCardDetailed({
+	project,
+	index,
+	headingLevel: Heading = 'h2'
+}: ProjectCardDetailedProps) {
 	const { area, floor, year, city } = project.specs;
 
 	const displayImage =
@@ -56,9 +61,9 @@ export function ProjectCardDetailed({ project, index }: ProjectCardDetailedProps
 					)}
 				</div>
 				<div className='flex flex-col pt-4 pb-5 px-2 gap-2'>
-					<h5 className='text-xl md:text-lg font-semibold text-main transition-colors duration-300 group-hover:text-brown'>
+					<Heading className='text-xl md:text-lg font-semibold text-main transition-colors duration-300 group-hover:text-brown'>
 						{project.title}
-					</h5>
+					</Heading>
 					<div className='flex flex-wrap gap-x-8 gap-y-2.5'>
 						{area === 0 ? null : <ProjectCardIcon type='area'>{area} м²</ProjectCardIcon>}
 						{floor === 0 ? null : (

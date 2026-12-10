@@ -28,9 +28,9 @@ export function FeaturesSlide({ item }: FeaturesSlideProps) {
 
 			{/* Content */}
 			<div className="absolute bottom-0 left-0 z-10 flex h-1/3 w-full flex-col justify-start px-8 pb-8">
-				<h4 className="text-beige text-xl md:text-2xl font-semibold mb-2.5 drop-shadow-md">
+				<h3 className="text-beige text-xl md:text-2xl font-semibold mb-2.5 drop-shadow-md">
 					{item.title}
-				</h4>
+				</h3>
 				<p className="text-white text-sm sm:text-base leading-relaxed flex-1">{item.text}</p>
 				{item.link && (
 					<Link

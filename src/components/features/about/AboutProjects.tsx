@@ -62,6 +62,7 @@ export function AboutProjects() {
 							<ProjectCardDetailed
 								key={project.id}
 								project={project}
+								headingLevel='h3'
 							/>
 						))
 					)}

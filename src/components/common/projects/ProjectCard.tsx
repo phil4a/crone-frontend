@@ -55,9 +55,9 @@ export function ProjectCard({ project }: ProjectCardProps) {
 					<div></div>
 				</div>
 				<div className='flex justify-between items-center pt-4 pb-5 px-2 gap-2'>
-					<p className='text-xl md:text-lg font-semibold text-main transition-colors duration-300 group-hover:text-brown'>
+					<h3 className='text-xl md:text-lg font-semibold text-main transition-colors duration-300 group-hover:text-brown'>
 						{project.title}
-					</p>
+					</h3>
 					<div className='text-base text-dark-gray shrink-0 whitespace-nowrap'>{specs}</div>
 				</div>
 			</Link>

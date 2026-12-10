@@ -59,7 +59,7 @@ export function ProjectSidebar({
 		<div className={cn('flex flex-col gap-5', className)}>
 			{/* Area */}
 			<div>
-				<h4 className='text-lg font-bold mb-5 text-main'>Площадь</h4>
+				<p className='text-lg font-bold mb-5 text-main'>Площадь</p>
 				<Slider
 					value={[localFilters.area?.min ?? minArea, localFilters.area?.max ?? maxArea]}
 					min={minArea}
@@ -92,7 +92,7 @@ export function ProjectSidebar({
 
 			{/* Floor */}
 			<div>
-				<h4 className='text-lg font-bold mb-5 text-main'>Этажность</h4>
+				<p className='text-lg font-bold mb-5 text-main'>Этажность</p>
 				<div className='flex flex-col gap-3'>
 					{floorOptions.map(floor => (
 						<div
@@ -134,7 +134,7 @@ export function ProjectSidebar({
 
 			{/* Bedrooms */}
 			<div>
-				<h4 className='text-lg font-bold mb-5 text-main'>Спальни</h4>
+				<p className='text-lg font-bold mb-5 text-main'>Спальни</p>
 				<Slider
 					value={[
 						localFilters.bedrooms?.min ?? minBedrooms,
@@ -171,7 +171,7 @@ export function ProjectSidebar({
 			{/* Status */}
 			{!hideStatus && (
 				<div>
-					<h4 className='text-lg font-bold mb-5 text-main'>Статус</h4>
+					<p className='text-lg font-bold mb-5 text-main'>Статус</p>
 					<div className='flex flex-col gap-3'>
 						{STATUS_OPTIONS.map(status => (
 							<div

@@ -252,7 +252,7 @@ export function ServicesIncluded() {
 										{item.prices && (
 											<div>
 												{item.subtitle && (
-													<h2 className='mt-10 text-main font-bold text-xl'>{item.subtitle}</h2>
+													<h3 className='mt-10 text-main font-bold text-xl'>{item.subtitle}</h3>
 												)}
 												<div className='my-4 grid grid-cols-[repeat(auto-fill,minmax(256px,1fr))] gap-3'>
 													{item.prices.map(price => (

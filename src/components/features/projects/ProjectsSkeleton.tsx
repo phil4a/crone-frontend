@@ -1,18 +1,8 @@
-import { HeaderThemeObserver } from '@/components/layout/HeaderThemeObserver';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
-import { Title } from '@/components/ui/Title';
 
-interface ProjectsSkeletonProps {
-	title?: string;
-}
-
-export function ProjectsSkeleton({ title = 'Дома из клееного бруса' }: ProjectsSkeletonProps) {
+export function ProjectsSkeleton() {
 	return (
-		<main className='pt-38 pb-27 container  min-h-screen'>
-			<HeaderThemeObserver theme='light' />
-
-			<Title as='h1'>{title}</Title>
-
+		<>
 			<div className='grid grid-cols-1 pt-12 lg:grid-cols-5 gap-8'>
 				<div className='xl:col-span-1'>
 					<div className='sticky top-32 flex flex-col gap-6'>
@@ -65,6 +55,6 @@ export function ProjectsSkeleton({ title = 'Дома из клееного бр�
 					</div>
 				</div>
 			</div>
-		</main>
+		</>
 	);
 }

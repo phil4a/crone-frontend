@@ -88,7 +88,7 @@ export function Steps() {
 											)}>
 											{step.number}
 										</div>
-										<h5 className="text-lg font-medium text-main">{step.title}</h5>
+										<h3 className="text-lg font-medium text-main">{step.title}</h3>
 									</div>
 								</li>
 							))}

@@ -41,7 +41,7 @@ export function FiltersDrawer({ filters, onApply, stats, hideStatus }: FiltersDr
 				onClick={() => setIsOpen(prev => !prev)}
 			>
 				<FiltersIcon className='text-brown' />
-				<h5 className='text-lg font-semibold'>Фильтры</h5>
+				<p className='text-lg font-semibold'>Фильтры</p>
 			</button>
 
 			<div

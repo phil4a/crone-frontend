@@ -3,13 +3,12 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { ProjectsContent } from '@/components/features/projects/ProjectsContent';
+import { ProjectsPageFrame } from '@/components/features/projects/ProjectsPageFrame';
 import { ProjectsSkeleton } from '@/components/features/projects/ProjectsSkeleton';
 
 import { PAGE } from '@/config/pages.config';
 import { PAGES_SEO } from '@/config/seo.config';
 import { ITEMS_PER_PAGE, SITE_URL } from '@/config/site.config';
-
-import { TAG_SEO_TITLES } from '@/hooks/projects/useProjectTags';
 
 import { client } from '@/api/graphql';
 
@@ -17,14 +16,16 @@ import {
 	GetProjectStatsDocument,
 	type GetProjectStatsQuery,
 	GetProjectsDocument,
+	GetTagsDocument,
+	type GetTagsQuery,
 	useGetProjectStatsQuery,
+	useGetTagsQuery,
 	useInfiniteGetProjectsQuery
 } from '@/graphql/generated';
 import { buildProjectsVariables } from '@/lib/projects/buildProjectsVariables';
 import { ProjectFiltersData } from '@/types/filters.types';
 
 export const revalidate = 100;
-export const dynamic = 'force-static';
 
 interface PageProps {
 	searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -86,15 +87,17 @@ function buildDefaultFiltersFromStats(
 }
 
 export default async function ProjectsPage(props: PageProps) {
-	const searchParams = await props.searchParams;
-	const tag = typeof searchParams.tag === 'string' ? searchParams.tag : undefined;
-	const title = tag && TAG_SEO_TITLES[tag] ? TAG_SEO_TITLES[tag] : 'Дома из клееного бруса';
+	await props.searchParams;
 
 	const queryClient = new QueryClient();
 
 	const statsData = await client.request<GetProjectStatsQuery>(GetProjectStatsDocument);
 	queryClient.setQueryData(useGetProjectStatsQuery.getKey(), statsData);
 
+	await queryClient.prefetchQuery({
+		queryKey: useGetTagsQuery.getKey(),
+		queryFn: () => client.request<GetTagsQuery>(GetTagsDocument)
+	});
 	const defaultFilters = buildDefaultFiltersFromStats(statsData.projectStats);
 	const variables = buildProjectsVariables(ITEMS_PER_PAGE, defaultFilters, 'default');
 
@@ -107,9 +110,11 @@ export default async function ProjectsPage(props: PageProps) {
 
 	return (
 		<HydrationBoundary state={dehydrate(queryClient)}>
-			<Suspense fallback={<ProjectsSkeleton title={title} />}>
-				<ProjectsContent />
-			</Suspense>
+			<ProjectsPageFrame>
+				<Suspense fallback={<ProjectsSkeleton />}>
+					<ProjectsContent />
+				</Suspense>
+			</ProjectsPageFrame>
 		</HydrationBoundary>
 	);
 }

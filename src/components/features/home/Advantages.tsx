@@ -35,10 +35,10 @@ export function Advantages() {
 				<div className='flex flex-col xl:flex-row gap-7.5 md:gap-10 lg:gap-5'>
 					{/* Left Column */}
 					<div className='flex-1 md:basis-1/2 lg:pr-6.25'>
-						<h1 className='text-main font-semibold text-base leading-[1.4] mb-7.5 md:mb-10 lg:mb-7.5'>
+						<p className='text-main font-semibold text-base leading-[1.4] mb-7.5 md:mb-10 lg:mb-7.5'>
 							КРОНА Групп специализируется на проектировании и строительстве домов из клееного бруса
 							— комплексный подход для каждого проекта.
-						</h1>
+						</p>
 
 						{/* Bullets: Numbers */}
 						<div className='flex flex-col md:gap-5 md:flex-row border-y border-[#61413762] mb-5'>

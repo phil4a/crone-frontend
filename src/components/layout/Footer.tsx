@@ -90,7 +90,7 @@ export async function Footer() {
 function FooterMenu({ title, items }: { title: string; items: { label: string; href: string }[] }) {
 	return (
 		<nav className='flex-1 min-w-50'>
-			<h5 className='font-bold text-lg text-beige mb-6 uppercase tracking-wider'>{title}</h5>
+			<p className='font-bold text-lg text-beige mb-6 uppercase tracking-wider'>{title}</p>
 			<ul className='flex flex-col gap-4'>
 				{items.map((item, index) => (
 					<li key={index}>

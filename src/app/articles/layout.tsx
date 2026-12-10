@@ -15,7 +15,7 @@ export default function Layout({ children }: PropsWithChildren<unknown>) {
 					<Suspense
 						fallback={
 							<div className='sticky top-26 w-full pt-3'>
-								<h3 className='text-xl font-bold mb-4 lg:mb-6 uppercase'>Категории:</h3>
+								<p className='text-xl font-bold mb-4 lg:mb-6 uppercase'>Категории:</p>
 								<div className='flex lg:flex-col gap-x-8 gap-y-3 lg:gap-4 flex-wrap'>
 									<SkeletonLoader
 										count={5}

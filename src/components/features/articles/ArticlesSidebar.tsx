@@ -20,7 +20,7 @@ export function ArticlesSidebar({ className }: ArticlesSidebarProps) {
 
 	return (
 		<aside className={cn('w-full pt-3', className)}>
-			<h3 className='text-xl font-bold mb-4 lg:mb-6 uppercase'>Категории:</h3>
+			<p className='text-xl font-bold mb-4 lg:mb-6 uppercase'>Категории:</p>
 			<ul className='flex lg:flex-col gap-x-8 gap-y-3 lg:gap-4 flex-wrap'>
 				<li>
 					<Link

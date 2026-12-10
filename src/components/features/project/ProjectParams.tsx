@@ -12,6 +12,7 @@ import {
 import { Title } from '@/components/ui/Title';
 
 import { formatValue } from '@/lib/formatters/values';
+import { semanticContent } from '@/lib/semantic-content';
 import { Project } from '@/types/project.types';
 
 export function ProjectParams({ description, specs, features }: Project) {
@@ -44,8 +45,8 @@ export function ProjectParams({ description, specs, features }: Project) {
 							Особенности проекта
 						</Title>
 						<div
-							className='text-main leading-relaxed [&_p]:mb-4 [&_ul]:mb-4 [&_li]:list-disc [&_li]:ml-5 [&_h4]:mt-4 [&_h4]:mb-2 [&_h4]:font-semibold'
-							dangerouslySetInnerHTML={{ __html: description }}
+							className='text-main leading-relaxed [&_p]:mb-4 [&_ul]:mb-4 [&_li]:list-disc [&_li]:ml-5 [&_.cms-heading-h4]:mt-4 [&_.cms-heading-h4]:mb-2 [&_.cms-heading-h4]:font-semibold'
+							dangerouslySetInnerHTML={{ __html: semanticContent(description, 3) }}
 						/>
 					</div>
 					<div className='xl:col-span-2'>

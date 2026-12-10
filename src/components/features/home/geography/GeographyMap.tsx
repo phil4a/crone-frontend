@@ -64,7 +64,7 @@ export function GeographyMap() {
 						const infoWindow = new InfoWindow({
 							content: `
 								<div style="padding: 0rem 1.625rem 0 .625rem;">
-									<h5 class="h5 text-lg font-semibold mb-2">${m.title}</h5>
+									<p class="h5 text-lg font-semibold mb-2">${m.title}</p>
 								</div>
 							`,
 							minWidth: 150

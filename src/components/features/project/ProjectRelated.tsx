@@ -19,6 +19,7 @@ export function ProjectRelated({ relatedProjects }: { relatedProjects: Project[]
 						<ProjectCardDetailed
 							key={item.id}
 							project={item}
+							headingLevel='h3'
 						/>
 					))}
 				</ul>

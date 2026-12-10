@@ -1,5 +1,6 @@
 import { loadMarkdown } from '@/lib/markdown/content';
-import { markdownPath, siteOrigin, staticPages } from '@/lib/markdown/format';
+import { siteOrigin } from '@/lib/markdown/format';
+import { hasMarkdown, markdownPath } from '@/lib/markdown/paths';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +25,7 @@ async function serve(context: Context, head: boolean) {
 	const parts = index ? segments.slice(0, -1) : [...segments.slice(0, -1), filename.slice(0, -3)];
 	if (parts.some(part => !part || part === '.' || part === '..')) return missing();
 	const path = '/' + parts.map(encodeURIComponent).join('/');
-	if (!staticPages.has(path) && !/^\/(articles|project)\/[^/]+$/.test(path)) return missing();
+	if (!hasMarkdown(path)) return missing();
 	if (index && parts.length) {
 		return new Response(null, { status: 308, headers: { Location: markdownPath(path) } });
 	}

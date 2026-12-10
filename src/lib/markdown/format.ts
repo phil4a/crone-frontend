@@ -2,35 +2,15 @@ import { Element, Text, htmlToDOM } from 'html-react-parser';
 
 import { SITE_URL } from '@/config/site.config';
 
+import { hasMarkdown, markdownPath } from './paths';
+
 export const siteOrigin = new URL(SITE_URL || 'https://crone-group.ru').origin;
-export const staticPages = new Set([
-	'/',
-	'/about',
-	'/services',
-	'/services/design',
-	'/services/altay',
-	'/contacts',
-	'/faq',
-	'/karta-sajta',
-	'/projects',
-	'/house-projects',
-	'/articles',
-	'/privacy-policy',
-	'/cookies-policy',
-	'/user-agreement'
-]);
-const detailPage = /^\/(?:articles|project)\/[^/]+$/;
-
-export function markdownPath(path: string) {
-	return path === '/' ? '/index.md' : path + '.md';
-}
-
 export function linkTarget(href: string, page: string) {
 	try {
 		const url = new URL(href, new URL(page, siteOrigin));
 		if (!['https:', 'http:', 'tel:', 'mailto:'].includes(url.protocol)) return null;
 		const path = url.pathname.replace(/\/$/, '') || '/';
-		if (url.origin === siteOrigin && (staticPages.has(path) || detailPage.test(path))) {
+		if (url.origin === siteOrigin && hasMarkdown(path)) {
 			url.pathname = markdownPath(path);
 			url.search = '';
 		}

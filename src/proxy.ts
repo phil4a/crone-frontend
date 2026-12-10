@@ -30,6 +30,7 @@ const contentExists = createContentExistenceCheck(async slug => {
 
 export async function proxy(req: NextRequest) {
 	const { pathname } = req.nextUrl;
+	if (pathname.endsWith('.md')) return NextResponse.next();
 	const match = /^\/(articles|project)\/([^/]+)\/?$/.exec(pathname);
 	if (!match) return NextResponse.next();
 

@@ -1,6 +1,4 @@
 import type { Metadata } from 'next';
-import { access, readFile } from 'node:fs/promises';
-import path from 'node:path';
 
 import { FaqTabs } from '@/components/features/help/FaqTabs';
 import { HeaderThemeObserver } from '@/components/layout/HeaderThemeObserver';
@@ -8,6 +6,7 @@ import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Title } from '@/components/ui/Title';
 
 import { buildFaqJsonLd, parseFaqMarkdown } from '@/lib/faq';
+import { loadFaqMarkdown } from '@/lib/load-faq';
 
 export const revalidate = 86400;
 export const dynamic = 'force-dynamic';
@@ -16,24 +15,6 @@ export const metadata: Metadata = {
 	title: 'Помощь и FAQ | Крона Групп',
 	description: 'Ответы на частые вопросы о проектировании и строительстве домов из клееного бруса.'
 };
-
-const FAQ_MARKDOWN_CANDIDATES = [
-	path.join(process.cwd(), 'src', 'data', 'faq.md'),
-	path.join(process.cwd(), 'crone-frontend', 'src', 'data', 'faq.md')
-];
-
-async function loadFaqMarkdown() {
-	for (const filePath of FAQ_MARKDOWN_CANDIDATES) {
-		try {
-			await access(filePath);
-			return readFile(filePath, 'utf8');
-		} catch {
-			continue;
-		}
-	}
-
-	throw new Error('FAQ markdown file not found');
-}
 
 async function getFaqData() {
 	try {

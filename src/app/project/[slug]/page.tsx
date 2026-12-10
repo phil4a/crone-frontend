@@ -11,13 +11,12 @@ import { client } from '@/api/graphql';
 import {
 	GetAllProjectSlugsDocument,
 	GetAllProjectSlugsQuery,
-	GetProjectBySlugDocument,
 	GetProjectBySlugQuery,
-	GetProjectBySlugQueryVariables,
 	GetRelatedProjectsDocument,
 	GetRelatedProjectsQuery,
 	GetRelatedProjectsQueryVariables
 } from '@/graphql/generated';
+import { loadProject } from '@/lib/content-loaders';
 import { getRandomProjects } from '@/lib/projects/utils';
 import { transformGraphQLProject } from '@/lib/transformers';
 import { TPageSlugProp } from '@/types/page.types';
@@ -73,10 +72,7 @@ export async function generateMetadata({ params }: TPageSlugProp): Promise<Metad
 	const { slug } = await params;
 	let post: GetProjectBySlugQuery['post'] | null = null;
 	try {
-		const data = await client.request<GetProjectBySlugQuery, GetProjectBySlugQueryVariables>(
-			GetProjectBySlugDocument,
-			{ slug }
-		);
+		const data = await loadProject(slug);
 		post = data.post ?? null;
 	} catch {
 		post = null;
@@ -147,10 +143,7 @@ export default async function ObjectPage({ params }: TPageSlugProp) {
 	const { slug } = await params;
 	let post: GetProjectBySlugQuery['post'] | null = null;
 	try {
-		const data = await client.request<GetProjectBySlugQuery, GetProjectBySlugQueryVariables>(
-			GetProjectBySlugDocument,
-			{ slug }
-		);
+		const data = await loadProject(slug);
 		post = data.post ?? null;
 	} catch {
 		post = null;

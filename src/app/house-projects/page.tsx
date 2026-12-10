@@ -8,19 +8,16 @@ import { ProjectsPageFrame } from '@/components/features/projects/ProjectsPageFr
 import { ProjectsSkeleton } from '@/components/features/projects/ProjectsSkeleton';
 
 import { PAGE } from '@/config/pages.config';
-import { ITEMS_PER_PAGE, SITE_URL } from '@/config/site.config';
+import { SITE_URL } from '@/config/site.config';
 
 import { client } from '@/api/graphql';
 
 import {
 	GetCatalogDimensionsDocument,
 	type GetCatalogDimensionsQuery,
-	GetProjectsDocument,
-	type GetProjectsQuery,
 	useInfiniteGetProjectsQuery
 } from '@/graphql/generated';
-import { buildProjectsVariables } from '@/lib/projects/buildProjectsVariables';
-import { CATALOG_CATEGORY } from '@/lib/projects/price';
+import { initialProjectVariables, loadProjects } from '@/lib/content-loaders';
 
 export const revalidate = 100;
 const title = 'Проекты домов из клееного бруса';
@@ -63,12 +60,11 @@ export default async function HouseProjectsPage() {
 	const [minFloor, maxFloor] = bounds('floor');
 	const [minBedrooms, maxBedrooms] = bounds('bedrooms');
 	const stats = { minArea, maxArea, minFloor, maxFloor, minBedrooms, maxBedrooms };
-	const variables = buildProjectsVariables(ITEMS_PER_PAGE, undefined, 'default', CATALOG_CATEGORY);
+	const variables = initialProjectVariables(undefined, true);
 	const queryClient = new QueryClient();
 	await queryClient.fetchInfiniteQuery({
 		queryKey: useInfiniteGetProjectsQuery.getKey(variables),
-		queryFn: ({ pageParam }) =>
-			client.request<GetProjectsQuery>(GetProjectsDocument, { ...variables, ...pageParam }),
+		queryFn: ({ pageParam }) => loadProjects({ ...variables, ...pageParam }),
 		initialPageParam: { offset: 0 }
 	});
 	const list = {

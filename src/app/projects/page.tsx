@@ -8,22 +8,19 @@ import { ProjectsSkeleton } from '@/components/features/projects/ProjectsSkeleto
 
 import { PAGE } from '@/config/pages.config';
 import { PAGES_SEO } from '@/config/seo.config';
-import { ITEMS_PER_PAGE, SITE_URL } from '@/config/site.config';
+import { SITE_URL } from '@/config/site.config';
 
 import { client } from '@/api/graphql';
 
 import {
-	GetProjectStatsDocument,
 	type GetProjectStatsQuery,
-	GetProjectsDocument,
 	GetTagsDocument,
 	type GetTagsQuery,
 	useGetProjectStatsQuery,
 	useGetTagsQuery,
 	useInfiniteGetProjectsQuery
 } from '@/graphql/generated';
-import { buildProjectsVariables } from '@/lib/projects/buildProjectsVariables';
-import { ProjectFiltersData } from '@/types/filters.types';
+import { initialProjectVariables, loadProjectStats, loadProjects } from '@/lib/content-loaders';
 
 export const revalidate = 100;
 
@@ -74,37 +71,23 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 	};
 }
 
-function buildDefaultFiltersFromStats(
-	stats: GetProjectStatsQuery['projectStats']
-): ProjectFiltersData {
-	return {
-		tag: null,
-		area: { min: stats?.minArea ?? 0, max: stats?.maxArea ?? 1000 },
-		floor: null,
-		bedrooms: { min: stats?.minBedrooms ?? 0, max: stats?.maxBedrooms ?? 10 },
-		status: null
-	};
-}
-
 export default async function ProjectsPage(props: PageProps) {
 	await props.searchParams;
 
 	const queryClient = new QueryClient();
 
-	const statsData = await client.request<GetProjectStatsQuery>(GetProjectStatsDocument);
+	const statsData = await loadProjectStats();
 	queryClient.setQueryData(useGetProjectStatsQuery.getKey(), statsData);
 
 	await queryClient.prefetchQuery({
 		queryKey: useGetTagsQuery.getKey(),
 		queryFn: () => client.request<GetTagsQuery>(GetTagsDocument)
 	});
-	const defaultFilters = buildDefaultFiltersFromStats(statsData.projectStats);
-	const variables = buildProjectsVariables(ITEMS_PER_PAGE, defaultFilters, 'default');
+	const variables = initialProjectVariables(statsData.projectStats);
 
 	await queryClient.prefetchInfiniteQuery({
 		queryKey: useInfiniteGetProjectsQuery.getKey(variables),
-		queryFn: ({ pageParam }) =>
-			client.request(GetProjectsDocument, { ...variables, ...((pageParam as object) ?? {}) }),
+		queryFn: ({ pageParam }) => loadProjects({ ...variables, ...((pageParam as object) ?? {}) }),
 		initialPageParam: { offset: 0 }
 	});
 

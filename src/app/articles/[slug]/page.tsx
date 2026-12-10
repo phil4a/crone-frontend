@@ -5,13 +5,8 @@ import { ArticleDetail } from '@/components/features/articles/ArticleDetail';
 
 import { client } from '@/api/graphql';
 
-import {
-	GetAllArticleSlugsDocument,
-	GetAllArticleSlugsQuery,
-	GetArticleBySlugDocument,
-	GetArticleBySlugQuery,
-	GetArticleBySlugQueryVariables
-} from '@/graphql/generated';
+import { GetAllArticleSlugsDocument, GetAllArticleSlugsQuery } from '@/graphql/generated';
+import { loadArticle } from '@/lib/content-loaders';
 import { transformGraphQLArticle } from '@/lib/transformers';
 import { TPageSlugProp } from '@/types/page.types';
 
@@ -41,10 +36,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: TPageSlugProp): Promise<Metadata> {
 	const { slug: routeSlug } = await params;
 	const slug = decodeArticleSlug(routeSlug);
-	const { post } = await client.request<GetArticleBySlugQuery, GetArticleBySlugQueryVariables>(
-		GetArticleBySlugDocument,
-		{ slug }
-	);
+	const { post } = await loadArticle(slug);
 
 	if (!post) {
 		return {
@@ -61,10 +53,7 @@ export async function generateMetadata({ params }: TPageSlugProp): Promise<Metad
 export default async function ArticlePage({ params }: TPageSlugProp) {
 	const { slug: routeSlug } = await params;
 	const slug = decodeArticleSlug(routeSlug);
-	const { post } = await client.request<GetArticleBySlugQuery, GetArticleBySlugQueryVariables>(
-		GetArticleBySlugDocument,
-		{ slug }
-	);
+	const { post } = await loadArticle(slug);
 
 	if (!post) {
 		notFound();

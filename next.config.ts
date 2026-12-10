@@ -19,6 +19,10 @@ const imageHosts = Array.from(
 
 const nextConfig: NextConfig = {
 	output: 'standalone',
+	outputFileTracingIncludes: {
+		'/faq': ['./src/data/faq.md'],
+		'/api/content-markdown/**': ['./src/data/faq.md']
+	},
 	reactStrictMode: true,
 	poweredByHeader: false,
 
@@ -36,6 +40,13 @@ const nextConfig: NextConfig = {
 				hostname: 'mc.yandex.ru'
 			}
 		]
+	},
+	async rewrites() {
+		return {
+			beforeFiles: [{ source: '/:page(.*\\.md)', destination: '/api/content-markdown/:page' }],
+			afterFiles: [],
+			fallback: []
+		};
 	},
 	async redirects() {
 		return [

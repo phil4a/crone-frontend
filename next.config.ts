@@ -19,6 +19,8 @@ const imageHosts = Array.from(
 
 const nextConfig: NextConfig = {
 	output: 'standalone',
+	// Keep alternate links in the initial document head.
+	htmlLimitedBots: /.*/,
 	outputFileTracingIncludes: {
 		'/faq': ['./src/data/faq.md'],
 		'/api/content-markdown/**': ['./src/data/faq.md']

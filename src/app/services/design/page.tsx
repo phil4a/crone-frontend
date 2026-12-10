@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 
+import { markdownAlternates } from '@/lib/markdown/metadata';
 import { FeedbackForm } from '@/components/common/FeedbackForm';
 import { FeedbackModalTrigger } from '@/components/common/FeedbackModal';
 import { ServicesProjects } from '@/components/features/services/ServicesProjects';
@@ -8,6 +9,7 @@ import { HeaderThemeObserver } from '@/components/layout/HeaderThemeObserver';
 import { Title } from '@/components/ui/Title';
 
 export const metadata: Metadata = {
+	alternates: markdownAlternates('/services/design'),
 	title: 'Проектирование домов | Крона Групп',
 	description:
 		'Индивидуальное проектирование домов из клееного бруса: планировки, конструктивные решения и подробная рабочая документация.'

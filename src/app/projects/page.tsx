@@ -2,6 +2,7 @@ import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { markdownAlternates } from '@/lib/markdown/metadata';
 import { ProjectsContent } from '@/components/features/projects/ProjectsContent';
 import { ProjectsPageFrame } from '@/components/features/projects/ProjectsPageFrame';
 import { ProjectsSkeleton } from '@/components/features/projects/ProjectsSkeleton';
@@ -65,9 +66,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 	return {
 		title,
 		description,
-		alternates: {
-			canonical: canonicalPath
-		}
+		alternates: markdownAlternates('/projects', { canonical: canonicalPath })
 	};
 }
 

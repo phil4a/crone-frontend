@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
 
+import { markdownAlternates } from '@/lib/markdown/metadata';
 import { HomeContent } from '@/components/features/home/HomeContent';
 
 import { SITE_CONFIG } from '@/config/site.config';
@@ -45,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	const ogImageUrl = (await getHomeCoverImageUrl()) || '/images/home/fs-pc.jpg';
 
 	return {
-		alternates: { canonical: '/' },
+		alternates: markdownAlternates('/', { canonical: '/' }),
 		openGraph: {
 			title: SITE_CONFIG.metadata.title,
 			description: SITE_CONFIG.metadata.description,

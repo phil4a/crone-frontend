@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 
+import { markdownAlternates } from '@/lib/markdown/metadata';
 import { ProjectsContent } from '@/components/features/projects/ProjectsContent';
 import { ProjectsPageFrame } from '@/components/features/projects/ProjectsPageFrame';
 import { ProjectsSkeleton } from '@/components/features/projects/ProjectsSkeleton';
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
 	title: `${title}: цены и планировки`,
 	description:
 		'Сравните проекты домов по площади, планировке и стоимости теплового контура. Начальные цены и расчёт сметы в Крона Групп.',
-	alternates: { canonical: `${SITE_URL}${PAGE.CATALOG}` }
+	alternates: markdownAlternates(PAGE.CATALOG, { canonical: `${SITE_URL}${PAGE.CATALOG}` })
 };
 
 type Dimensions = NonNullable<GetCatalogDimensionsQuery['posts']>['nodes'];

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { markdownAlternates } from '@/lib/markdown/metadata';
 import { ProjectContent } from '@/components/features/project/ProjectContent';
 
 import { PAGE } from '@/config/pages.config';
@@ -112,7 +113,7 @@ export async function generateMetadata({ params }: TPageSlugProp): Promise<Metad
 		keywords: [post.title || title, city, projectType, ...tagSlugs].filter(
 			(value): value is string => Boolean(value)
 		),
-		alternates: { canonical: canonicalUrl },
+		alternates: markdownAlternates(canonicalPath, { canonical: canonicalUrl }),
 		openGraph: {
 			title,
 			description,

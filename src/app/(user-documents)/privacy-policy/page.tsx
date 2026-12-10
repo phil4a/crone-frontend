@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { markdownAlternates } from '@/lib/markdown/metadata';
 import { DocumentText } from '@/components/layout/DocumentText';
 
 import { loadDocument } from '@/lib/content-loaders';
@@ -21,6 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	}
 
 	return {
+		alternates: markdownAlternates(PAGE_URI.replace(/\/$/, '')),
 		title: page.seo?.title || page.title || 'Политика конфиденциальности',
 		description: page.seo?.metaDesc || ''
 	};

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { markdownAlternates } from '@/lib/markdown/metadata';
 import { ArticlesContent } from '@/components/features/articles/ArticlesContent';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Title } from '@/components/ui/Title';
@@ -60,9 +61,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 	return {
 		title,
 		description,
-		alternates: {
-			canonical: canonicalPath
-		}
+		alternates: markdownAlternates('/articles', { canonical: canonicalPath })
 	};
 }
 

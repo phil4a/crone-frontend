@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { markdownAlternates } from '@/lib/markdown/metadata';
 import { FaqTabs } from '@/components/features/help/FaqTabs';
 import { HeaderThemeObserver } from '@/components/layout/HeaderThemeObserver';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
@@ -12,6 +13,7 @@ export const revalidate = 86400;
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
+	alternates: markdownAlternates('/faq'),
 	title: 'Помощь и FAQ | Крона Групп',
 	description: 'Ответы на частые вопросы о проектировании и строительстве домов из клееного бруса.'
 };

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { markdownAlternates } from '@/lib/markdown/metadata';
 import { FeedbackForm } from '@/components/common/FeedbackForm';
 import { AltayAbout } from '@/components/features/altay/AltayAbout';
 import { AltayAdvantages } from '@/components/features/altay/AltayAdvantages';
@@ -15,9 +16,7 @@ export const metadata: Metadata = {
 	title: 'Строительство на Алтае из клееного бруса под ключ | Крона Групп',
 	description:
 		'Строим дома, бани, базы отдыха и коммерческие объекты из клееного бруса на Алтае. Проектирование, собственное производство и монтаж под ключ. Гарантия 5 лет. ☎ +7 (913) 925-92-99',
-	alternates: {
-		canonical: `${SITE_URL}${PAGE.SERVICES_ALTAY}`
-	}
+	alternates: markdownAlternates(PAGE.SERVICES_ALTAY, { canonical: `${SITE_URL}${PAGE.SERVICES_ALTAY}` })
 };
 
 // ID CF7-формы «Алтай» задаётся серверной env ALTAY_FORM_ID (рядом с её unit-tag в

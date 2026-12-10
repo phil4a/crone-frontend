@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { markdownAlternates } from '@/lib/markdown/metadata';
 import { HeaderThemeObserver } from '@/components/layout/HeaderThemeObserver';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Title } from '@/components/ui/Title';
@@ -14,6 +15,7 @@ import { GetSitemapDataDocument, GetSitemapDataQuery } from '@/graphql/generated
 export const revalidate = 86400; // 24 hours ISR
 
 export const metadata: Metadata = {
+	alternates: markdownAlternates('/karta-sajta'),
 	title: 'Карта сайта | Крона Групп',
 	description: 'Карта сайта строительной компании Крона Групп.'
 };

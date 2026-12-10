@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { markdownAlternates } from '@/lib/markdown/metadata';
 import { ArticleDetail } from '@/components/features/articles/ArticleDetail';
 
 import { client } from '@/api/graphql';
@@ -45,6 +46,7 @@ export async function generateMetadata({ params }: TPageSlugProp): Promise<Metad
 	}
 
 	return {
+		alternates: markdownAlternates(`/articles/${encodeURIComponent(slug)}`),
 		title: post.seo?.title || post.title,
 		description: post.seo?.metaDesc || ''
 	};

@@ -45,6 +45,7 @@ async function serveHtml(req: NextRequest) {
 	const headers = new Headers(req.headers);
 	headers.set(htmlSourceHeader, markdownSourceToken);
 	headers.set('accept-encoding', 'identity');
+	if (!headers.get('user-agent')) headers.set('user-agent', 'Crone HTML renderer');
 	try {
 		const upstream = await fetch(url, {
 			method: req.method,

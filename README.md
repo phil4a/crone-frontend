@@ -56,8 +56,7 @@ npm run codegen
   в прокси `/api/graphql`, а сервер использует `WORDPRESS_API_URL_*` (см. ниже). Переменная
   осталась только в `Dockerfile` и в обязательной проверке CI-workflow
 - `NEXT_PUBLIC_API_URL` — WP REST base
-- `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` — ключ Google Maps (обязательно ограничить по HTTP referrer)
-- `NEXT_PUBLIC_GOOGLE_MAPS_ID` — Map ID
+- `NEXT_PUBLIC_YANDEX_MAPS_API_KEY` — ключ JavaScript API Яндекс Карт 3.0 с ограничением по HTTP Referer. Для production задайте одноимённый секрет GitHub Actions до сборки.
 - `NEXT_PUBLIC_LIGHT_GALLERY_LICENSE_KEY` — license key LightGallery (если используется)
 - `NEXT_PUBLIC_YM_ID` — ID Яндекс.Метрики
 

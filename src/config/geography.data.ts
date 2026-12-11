@@ -21,11 +21,6 @@ export const GEOGRAPHY_MARKERS: IGeographyMarker[] = [
 		title: 'Бийск',
 	},
 	{
-		lat: 52.541813,
-		lng: 85.220642,
-		title: 'Бийск',
-	},
-	{
 		lat: 54.758257,
 		lng: 83.107129,
 		title: 'Бердск',

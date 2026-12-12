@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { getContactForm7FeedbackEndpoint } from '@/config/api.config';
+import { loadFeedbackDocumentVersions } from '@/lib/feedback-document-versions';
 
 import {
 	type Cf7FeedbackResponse,
@@ -8,6 +9,7 @@ import {
 	type ContactFormSubmitRequest,
 	type ContactFormSubmitResponse,
 	type FeedbackFormValues,
+	type FeedbackDocumentVersions,
 	type SmartCaptchaValidateResponse
 } from '@/types/feedback.types';
 
@@ -94,7 +96,12 @@ function getClientIp(request: NextRequest): string | null {
 	return realIp?.trim() || null;
 }
 
-function buildCf7Payload(data: FeedbackFormValues, formId: number): FormData {
+function buildCf7Payload(
+	data: FeedbackFormValues,
+	formId: number,
+	versions: FeedbackDocumentVersions,
+	confirmedAt: string
+): FormData {
 	const formData = new FormData();
 	const hiddenFields = getCf7HiddenFields(formId);
 	for (const [key, value] of Object.entries(hiddenFields)) {
@@ -114,7 +121,12 @@ function buildCf7Payload(data: FeedbackFormValues, formId: number): FormData {
 		['your-email', email],
 		['your-text', message],
 		['your-page-url', pageUrl],
-		['your-page-title', pageTitle]
+		['your-page-title', pageTitle],
+		['personal-data-consent', 'yes'],
+		['user-agreement-accepted', 'yes'],
+		['confirmation-date-utc', confirmedAt],
+		['personal-data-consent-version', versions.personalDataConsent],
+		['user-agreement-version', versions.userAgreement]
 	];
 
 	for (const [key, value] of mappings) {
@@ -124,7 +136,20 @@ function buildCf7Payload(data: FeedbackFormValues, formId: number): FormData {
 	return formData;
 }
 
+const DOCUMENTS_UNAVAILABLE = 'Документы формы временно недоступны. Попробуйте позже.';
+
+export async function GET() {
+	try {
+		return NextResponse.json(await loadFeedbackDocumentVersions(), {
+			headers: { 'Cache-Control': 'no-store' }
+		});
+	} catch {
+		return NextResponse.json({ message: DOCUMENTS_UNAVAILABLE }, { status: 503 });
+	}
+}
+
 export async function POST(request: NextRequest) {
+	const confirmedAt = new Date().toISOString();
 	let body: Partial<ContactFormSubmitRequest> | null = null;
 
 	try {
@@ -257,6 +282,26 @@ export async function POST(request: NextRequest) {
 	}
 	const formId = parsedFormId as number;
 
+	let versions: FeedbackDocumentVersions;
+	try {
+		versions = await loadFeedbackDocumentVersions();
+	} catch {
+		return NextResponse.json<ContactFormSubmitErrorResponse>(
+			{ ok: false, message: DOCUMENTS_UNAVAILABLE },
+			{ status: 503 }
+		);
+	}
+
+	if (
+		body.documentVersions?.personalDataConsent !== versions.personalDataConsent ||
+		body.documentVersions?.userAgreement !== versions.userAgreement
+	) {
+		return NextResponse.json<ContactFormSubmitErrorResponse>(
+			{ ok: false, message: 'Документы обновились. Ознакомьтесь с ними и подтвердите выбор снова.' },
+			{ status: 409 }
+		);
+	}
+
 	const cf7Endpoint = getContactForm7FeedbackEndpoint(formId);
 	const wpOrigin = new URL(cf7Endpoint).origin;
 	const cookieHeader = 'beget=begetok';
@@ -271,7 +316,9 @@ export async function POST(request: NextRequest) {
 				pageUrl: body?.pageUrl,
 				pageTitle: body?.pageTitle
 			},
-			formId
+			formId,
+			versions,
+			confirmedAt
 		);
 	} catch (error) {
 		const message =

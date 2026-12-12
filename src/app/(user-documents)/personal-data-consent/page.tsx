@@ -10,8 +10,7 @@ export const metadata: Metadata = {
 	title: 'Согласие на обработку персональных данных | Крона Групп'
 };
 
-export const revalidate = 86400;
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
 export default async function PersonalDataConsentPage() {
 	const { page } = await loadDocument(PAGE_URI);

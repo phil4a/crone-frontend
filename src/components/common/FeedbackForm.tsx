@@ -1,10 +1,11 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQuery } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import * as z from 'zod';
@@ -14,7 +15,11 @@ import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Title } from '@/components/ui/Title';
 
-import { useFeedbackFormSubmit } from '@/hooks/useFeedbackFormSubmit';
+import {
+	FeedbackSubmitError,
+	fetchFeedbackDocumentVersions,
+	useFeedbackFormSubmit
+} from '@/hooks/useFeedbackFormSubmit';
 
 import { HeaderThemeObserver } from '../layout/HeaderThemeObserver';
 import { ViewportLazy } from '../layout/ViewportLazy';
@@ -101,12 +106,20 @@ export function FeedbackForm({
 	const [captchaKey, setCaptchaKey] = useState(0);
 	const { mutateAsync: submitFeedback, isPending } = useFeedbackFormSubmit();
 	const [pendingData, setPendingData] = useState<FormValues | null>(null);
+	const instanceId = useId();
+	const documents = useQuery({
+		queryKey: ['feedback-document-versions', instanceId],
+		queryFn: fetchFeedbackDocumentVersions,
+		staleTime: Infinity,
+		refetchOnReconnect: false
+	});
 
 	const {
 		register,
 		handleSubmit,
 		formState: { errors, isSubmitting },
-		reset
+		reset,
+		resetField
 	} = useForm<FormValues>({
 		resolver: zodResolver(formSchema),
 		defaultValues: {
@@ -146,6 +159,7 @@ export function FeedbackForm({
 	};
 
 	const send = async (data: FormValues, token: string) => {
+		if (!documents.data) throw new Error('Документы формы временно недоступны');
 		const payload = {
 			name: data.name,
 			phone: data.phone,
@@ -153,17 +167,23 @@ export function FeedbackForm({
 			message: data.message,
 			personalDataConsent: data.personalDataConsent,
 			userAgreementAccepted: data.userAgreementAccepted,
+			documentVersions: documents.data,
 			captchaToken: token,
 			formId: resolvedFormId,
 			pageUrl: pathname,
 			pageTitle: typeof document !== 'undefined' ? document.title : undefined
 		};
 
-		if (process.env.NODE_ENV !== 'production') {
-			console.log('[FeedbackForm] submit payload', payload);
+		try {
+			await submitFeedback(payload);
+		} catch (error) {
+			if (error instanceof FeedbackSubmitError && error.status === 409) {
+				resetField('personalDataConsent');
+				resetField('userAgreementAccepted');
+				await documents.refetch();
+			}
+			throw error;
 		}
-
-		await submitFeedback(payload);
 	};
 
 	const onCaptchaTokenChange = async (token: string | null) => {
@@ -306,6 +326,7 @@ export function FeedbackForm({
 					<label className='flex place-items-center gap-2 text-sm text-main'>
 						<input
 							type='checkbox'
+							disabled={!documents.data || documents.isFetching || documents.isError}
 							aria-required='true'
 							aria-invalid={Boolean(errors[field])}
 							className={cn(
@@ -333,9 +354,17 @@ export function FeedbackForm({
 					)}
 				</div>
 			))}
+			{documents.isError && (
+				<p role='alert' className='text-sm text-red-700'>
+					Документы формы временно недоступны.{' '}
+					<button type='button' className='underline' onClick={() => void documents.refetch()}>
+						Повторить загрузку
+					</button>
+				</p>
+			)}
 			<Button
 				type='submit'
-				disabled={isSubmitting || isPending}
+				disabled={!documents.data || documents.isFetching || documents.isError || isSubmitting || isPending}
 				className='mt-2 md:mt-2.5 md:w-55'
 			>
 				{isSubmitting || isPending

@@ -7,9 +7,15 @@ export interface FeedbackFormValues {
 	pageTitle?: string;
 }
 
+export interface FeedbackDocumentVersions {
+	personalDataConsent: string;
+	userAgreement: string;
+}
+
 export interface ContactFormSubmitRequest extends FeedbackFormValues {
 	personalDataConsent: boolean;
 	userAgreementAccepted: boolean;
+	documentVersions: FeedbackDocumentVersions;
 	captchaToken: string;
 	formId?: number;
 }

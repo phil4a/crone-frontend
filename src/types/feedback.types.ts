@@ -8,6 +8,8 @@ export interface FeedbackFormValues {
 }
 
 export interface ContactFormSubmitRequest extends FeedbackFormValues {
+	personalDataConsent: boolean;
+	userAgreementAccepted: boolean;
 	captchaToken: string;
 	formId?: number;
 }

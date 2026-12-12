@@ -49,10 +49,30 @@ const formSchema = z.object({
 		}),
 	email: z.email({ message: 'Введите корректный email' }).optional().or(z.literal('')),
 	message: z.string().optional(),
-	accept: z.boolean().refine(v => v, { message: 'Необходимо согласиться с условиями' })
+	personalDataConsent: z.boolean().refine(value => value, {
+		message: 'Подтвердите согласие на обработку персональных данных'
+	}),
+	userAgreementAccepted: z.boolean().refine(value => value, {
+		message: 'Примите условия пользовательского соглашения'
+	})
 });
 
 type FormValues = z.infer<typeof formSchema>;
+
+const confirmations = [
+	{
+		field: 'personalDataConsent',
+		prefix: 'Даю',
+		label: 'согласие на обработку персональных данных',
+		href: '/personal-data-consent/'
+	},
+	{
+		field: 'userAgreementAccepted',
+		prefix: 'Принимаю',
+		label: 'условия пользовательского соглашения',
+		href: '/user-agreement/'
+	}
+] as const;
 
 interface FeedbackFormProps {
 	title?: string;
@@ -94,7 +114,8 @@ export function FeedbackForm({
 			phone: '',
 			email: '',
 			message: '',
-			accept: false
+			personalDataConsent: false,
+			userAgreementAccepted: false
 		}
 	});
 
@@ -130,6 +151,8 @@ export function FeedbackForm({
 			phone: data.phone,
 			email: data.email,
 			message: data.message,
+			personalDataConsent: data.personalDataConsent,
+			userAgreementAccepted: data.userAgreementAccepted,
 			captchaToken: token,
 			formId: resolvedFormId,
 			pageUrl: pathname,
@@ -278,39 +301,38 @@ export function FeedbackForm({
 					/>
 				</div>
 			</ViewportLazy>
-			<label className='flex place-items-center gap-2 text-sm text-main'>
-				<input
-					type='checkbox'
-					className={cn(
-						'h-4 w-4 rounded border-light-beige text-beige focus:ring-beige',
-						errors.accept && 'outline outline-red-500'
+			{confirmations.map(({ field, prefix, label, href }) => (
+				<div key={field}>
+					<label className='flex place-items-center gap-2 text-sm text-main'>
+						<input
+							type='checkbox'
+							aria-required='true'
+							aria-invalid={Boolean(errors[field])}
+							className={cn(
+								'h-4 w-4 shrink-0 rounded border-light-beige text-beige focus:ring-beige',
+								errors[field] && 'outline outline-red-500'
+							)}
+							{...register(field)}
+						/>
+						<span>
+							{prefix}{' '}
+							<Link
+								target='_blank'
+								rel='noopener noreferrer'
+								href={href}
+								className='text-brown underline underline-offset-2 hover:text-beige'
+							>
+								{label}
+							</Link>
+						</span>
+					</label>
+					{errors[field] && (
+						<span role='alert' className='pl-2 text-sm text-red-700'>
+							{errors[field].message}
+						</span>
 					)}
-					{...register('accept')}
-				/>
-				<span>
-					Соглашаюсь с{' '}
-					<Link
-						target='_blank'
-						rel='noopener noreferrer'
-						href='/privacy-policy/'
-						className='underline underline-offset-2 text-brown hover:text-beige transition-colors'
-					>
-						обработкой персональных данных
-					</Link>{' '}
-					и{' '}
-					<Link
-						target='_blank'
-						rel='noopener noreferrer'
-						href='/user-agreement/'
-						className='underline underline-offset-2 text-brown hover:text-beige transition-colors'
-					>
-						условиями пользовательского соглашения
-					</Link>
-				</span>
-			</label>
-			{errors.accept && (
-				<span className='text-red-700 text-sm pl-2 -mt-1'>{errors.accept.message}</span>
-			)}
+				</div>
+			))}
 			<Button
 				type='submit'
 				disabled={isSubmitting || isPending}

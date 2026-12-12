@@ -7,6 +7,7 @@ import {
 	type ContactFormSubmitErrorResponse,
 	type ContactFormSubmitRequest,
 	type ContactFormSubmitResponse,
+	type FeedbackFormValues,
 	type SmartCaptchaValidateResponse
 } from '@/types/feedback.types';
 
@@ -93,7 +94,7 @@ function getClientIp(request: NextRequest): string | null {
 	return realIp?.trim() || null;
 }
 
-function buildCf7Payload(data: ContactFormSubmitRequest, formId: number): FormData {
+function buildCf7Payload(data: FeedbackFormValues, formId: number): FormData {
 	const formData = new FormData();
 	const hiddenFields = getCf7HiddenFields(formId);
 	for (const [key, value] of Object.entries(hiddenFields)) {
@@ -131,6 +132,13 @@ export async function POST(request: NextRequest) {
 	} catch {
 		return NextResponse.json<ContactFormSubmitErrorResponse>(
 			{ ok: false, message: 'Некорректное тело запроса' },
+			{ status: 400 }
+		);
+	}
+
+	if (body?.personalDataConsent !== true || body.userAgreementAccepted !== true) {
+		return NextResponse.json<ContactFormSubmitErrorResponse>(
+			{ ok: false, message: 'Подтвердите согласие на обработку данных и примите пользовательское соглашение' },
 			{ status: 400 }
 		);
 	}
@@ -260,7 +268,6 @@ export async function POST(request: NextRequest) {
 				phone,
 				email: body?.email,
 				message: body?.message,
-				captchaToken,
 				pageUrl: body?.pageUrl,
 				pageTitle: body?.pageTitle
 			},

@@ -24,6 +24,7 @@ import {
 import { HeaderThemeObserver } from '../layout/HeaderThemeObserver';
 import { ViewportLazy } from '../layout/ViewportLazy';
 
+import { analyticsAllowed } from '@/lib/cookies/consent';
 import { cn } from '@/lib/utils';
 
 declare global {
@@ -138,7 +139,7 @@ export function FeedbackForm({
 	const reachFeedbackGoal = () => {
 		if (process.env.NODE_ENV !== 'production') return;
 		if (typeof window === 'undefined') return;
-		if (typeof window.ym !== 'function') return;
+		if (!analyticsAllowed() || typeof window.ym !== 'function') return;
 
 		const raw = process.env.NEXT_PUBLIC_YM_ID;
 		if (!raw) return;

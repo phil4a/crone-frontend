@@ -9,6 +9,7 @@ import { SITE_CONFIG } from '@/config/site.config';
 
 import { DphilSignature } from '../common/DphilSignature';
 
+import { CookieSettingsButton } from './CookieConsent';
 import { projectService } from '@/services/project.service';
 
 export async function Footer() {
@@ -79,7 +80,8 @@ export async function Footer() {
 					<FooterInfo year={currentYear} />
 					<FooterLogos />
 				</div>
-				<div className='flex xl:justify-end pt-15 pb-10'>
+				<div className='flex flex-wrap gap-4 justify-between pt-15 pb-10'>
+					<CookieSettingsButton />
 					<DphilSignature />
 				</div>
 			</div>

@@ -1,99 +1,113 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { Button } from '@/components/ui/Button';
 
-import { acceptAll, loadConsent } from '@/lib/cookies/consent';
-import { cn } from '@/lib/utils';
+import {
+	VERSION,
+	loadConsent,
+	notice,
+	savePreferences,
+	subscribeConsent
+} from '@/lib/cookies/consent';
 import type { CookieConsentPreferences } from '@/types/cookies.types';
 
-function subscribeConsent(onStoreChange: () => void): () => void {
-	if (typeof window === 'undefined') {
-		return () => {};
-	}
-
-	const handler = () => {
-		onStoreChange();
-	};
-
-	window.addEventListener('storage', handler);
-	window.addEventListener('crone-cookie-consent', handler);
-
-	return () => {
-		window.removeEventListener('storage', handler);
-		window.removeEventListener('crone-cookie-consent', handler);
-	};
+export function CookieSettingsButton() {
+	return (
+		<button
+			type='button'
+			className='underline underline-offset-2'
+			onClick={() => window.dispatchEvent(new Event('open-cookie-settings'))}
+		>
+			Настройки cookie
+		</button>
+	);
 }
 
 export function CookieConsent({
-	className,
-	initialConsent = null
+	initialConsent
 }: {
-	className?: string;
-	initialConsent?: CookieConsentPreferences | null;
+	initialConsent: CookieConsentPreferences | null;
 }) {
-	const isHydrated = useSyncExternalStore(
-		() => () => {},
-		() => true,
-		() => false
-	);
-
-	const consent = useSyncExternalStore(
+	const decided = useSyncExternalStore(
 		subscribeConsent,
-		() => (loadConsent() ? '1' : ''),
-		() => (initialConsent ? '1' : '')
+		() => Boolean(loadConsent()),
+		() => Boolean(initialConsent)
 	);
-	const [dismissed, setDismissed] = useState(false);
-
-	if (!isHydrated) {
-		return <div suppressHydrationWarning />;
+	const [open, setOpen] = useState(false);
+	const [error, setError] = useState(false);
+	useEffect(() => {
+		const show = () => setOpen(true);
+		window.addEventListener('open-cookie-settings', show);
+		return () => window.removeEventListener('open-cookie-settings', show);
+	}, []);
+	const [saving, setSaving] = useState(false);
+	async function choose(analytics: boolean) {
+		setSaving(true);
+		setError(false);
+		try {
+			const receipt = fetch('/api/cookie-consent', {
+				method: 'POST',
+				credentials: 'omit',
+				referrerPolicy: 'no-referrer',
+				keepalive: true,
+				signal: AbortSignal.timeout?.(6000),
+				headers: { 'x-analytics-choice': analytics ? 'yes' : 'no', 'x-notice-version': VERSION }
+			});
+			if (analytics) {
+				const response = await receipt;
+				if (!response.ok) throw new Error();
+				const { timestamp } = await response.json();
+				if (!Number.isSafeInteger(timestamp)) throw new Error();
+				savePreferences({ analytics, marketing: false }, timestamp);
+			} else {
+				void receipt.catch(() => {});
+				savePreferences({ analytics, marketing: false });
+			}
+			if (loadConsent()?.analytics !== analytics) throw new Error();
+			setOpen(false);
+		} catch {
+			setError(true);
+		} finally {
+			setSaving(false);
+		}
 	}
-
-	if (dismissed || consent) return null;
-
+	if (decided && !open) return null;
 	return (
-		<div
-			className={cn(
-				'fixed bottom-2 left-[5%] right-0 z-1 pointer-events-auto isolate max-w-9/10 rounded-xl',
-				'bg-light-gray border-t border-light-beige',
-				'px-4 py-3 md:bottom-0 md:left-0 md:px-6 md:py-4 md:max-w-full md:rounded-none',
-				className
-			)}
+		<section
+			aria-label='Настройки cookie'
+			className='fixed inset-x-2 bottom-2 z-50 flex flex-wrap items-center justify-center gap-3 rounded-xl border border-light-beige bg-light-gray p-4 text-main md:inset-x-0 md:bottom-0 md:rounded-none'
 		>
-			<div className='flex flex-row items-start md:items-center justify-center gap-3'>
-				<div className='text-xs text-main md:max-w-[60%]'>
-					<p>
-						Мы используем файлы cookie для персонализации сервисов и измерения аудитории. Вы можете
-						запретить обработку cookie в настройках браузера.{' '}
-						<Link
-							href='/cookies-policy/'
-							target='_blank'
-							className='underline underline-offset-2 text-brown hover:text-beige transition-colors'
-						>
-							Ознакомьтесь с политикой использования cookie
-						</Link>
-						.
-					</p>
-				</div>
-
-				<div className='flex items-center gap-2 md:gap-3'>
-					<Button
-						variant='secondary'
-						size='sm'
-						type='button'
-						className='px-2 bg-green-700 text-white md:px-4'
-						onClick={() => {
-							acceptAll();
-							window.dispatchEvent(new Event('crone-cookie-consent'));
-							setDismissed(true);
-						}}
-					>
-						Принять
-					</Button>
-				</div>
-			</div>
-		</div>
+			<p className='text-sm md:max-w-[52%]'>
+				{notice}{' '}
+				<Link
+					href='/cookies-policy/'
+					className='underline'
+				>
+					Политика cookie
+				</Link>
+			</p>
+			<Button
+				type='button'
+				size='sm'
+				variant='secondary'
+				disabled={saving}
+				onClick={() => choose(true)}
+			>
+				Принять все cookie
+			</Button>
+			<Button
+				type='button'
+				size='sm'
+				variant='secondary'
+				disabled={saving}
+				onClick={() => choose(false)}
+			>
+				Только необходимые
+			</Button>
+			{error && <p role='alert'>Не удалось сохранить выбор. Повторите попытку.</p>}
+		</section>
 	);
 }

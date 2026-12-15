@@ -1,9 +1,10 @@
 'use client';
 
-import Image from 'next/image';
 import { usePathname, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+
+import { analyticsAllowed, subscribeConsent } from '@/lib/cookies/consent';
 
 declare global {
 	interface Window {
@@ -31,8 +32,32 @@ export const YandexMetrika = () => {
 	const searchParams = useSearchParams();
 	const lastTrackedUrlRef = useRef<string | null>(null);
 
-	const enabled = process.env.NODE_ENV === 'production' && Boolean(metrikaId);
+	const consent = useSyncExternalStore(subscribeConsent, analyticsAllowed, () => false);
+	const enabled = consent && process.env.NODE_ENV === 'production' && Boolean(metrikaId);
 
+	useEffect(() => {
+		if (!enabled) return;
+		const stop = () => {
+			if (analyticsAllowed()) return;
+			try {
+				for (const key of [
+					PROJECT_VIEWS_SLUGS_KEY,
+					PROJECT_3_PAGES_GOAL_SENT_KEY,
+					PROJECT_3_PAGES_GOAL_PENDING_KEY
+				])
+					sessionStorage.removeItem(key);
+			} finally {
+				window.location.reload();
+			}
+		};
+		const unsubscribe = subscribeConsent(stop);
+		const timer = setInterval(stop, 60000);
+		stop();
+		return () => {
+			unsubscribe();
+			clearInterval(timer);
+		};
+	}, [enabled]);
 	const currentUrl = useMemo(() => {
 		const query = searchParams?.toString();
 		return query ? `${pathname}?${query}` : pathname;
@@ -45,7 +70,7 @@ export const YandexMetrika = () => {
 		const tryFireGoal = () => {
 			if (sessionStorage.getItem(PROJECT_3_PAGES_GOAL_SENT_KEY) === '1') return;
 			if (sessionStorage.getItem(PROJECT_3_PAGES_GOAL_PENDING_KEY) !== '1') return;
-			if (typeof window.ym !== 'function') return;
+			if (!analyticsAllowed() || typeof window.ym !== 'function') return;
 
 			window.ym(metrikaId, 'reachGoal', 'project_3_pages');
 			sessionStorage.setItem(PROJECT_3_PAGES_GOAL_SENT_KEY, '1');
@@ -84,13 +109,12 @@ export const YandexMetrika = () => {
 	useEffect(() => {
 		if (!enabled || !metrikaId) return;
 		if (typeof window === 'undefined') return;
-		if (typeof window.ym !== 'function') return;
-
 		if (lastTrackedUrlRef.current === null) {
 			lastTrackedUrlRef.current = currentUrl;
 			return;
 		}
 		if (lastTrackedUrlRef.current === currentUrl) return;
+		if (!analyticsAllowed() || typeof window.ym !== 'function') return;
 
 		lastTrackedUrlRef.current = currentUrl;
 		window.ym(metrikaId, 'hit', currentUrl);
@@ -114,26 +138,14 @@ export const YandexMetrika = () => {
 				})(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
 
 				ym(${metrikaId}, "init", {
-					webvisor:true,
-					clickmap:true,
+					webvisor:false,
+					clickmap:false,
 					referrer: document.referrer,
 					url: location.href,
-					trackLinks:true,
+					trackLinks:false,
 					accurateTrackBounce:true
 				});
 			`}</Script>
-			<noscript>
-				<div>
-					<Image
-						src={`https://mc.yandex.ru/watch/${metrikaId}`}
-						width={1}
-						height={1}
-						unoptimized
-						style={{ position: 'absolute', left: '-9999px' }}
-						alt=''
-					/>
-				</div>
-			</noscript>
 		</>
 	);
 };

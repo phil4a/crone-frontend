@@ -1,8 +1,7 @@
 import type { CookieConsentPreferences } from '@/types/cookies.types';
 
-const KEY = 'cookie-consent:v1';
 export const COOKIE_CONSENT_COOKIE_NAME = 'crone_cookie_consent';
-const VERSION = '1.0.0';
+export const VERSION = '2.0.0';
 const TTL_DAYS = 365;
 
 function now(): number {
@@ -23,25 +22,28 @@ function serializeConsentCookieValue(prefs: CookieConsentPreferences): string {
 	return params.toString();
 }
 
-export function parseConsentCookieValue(value: string | undefined): CookieConsentPreferences | null {
+export function parseConsentCookieValue(
+	value: string | undefined
+): CookieConsentPreferences | null {
 	if (!value) return null;
 	try {
 		const params = new URLSearchParams(value);
-		const version = params.get('v') || VERSION;
+		const version = params.get('v');
+		if (version !== VERSION) return null;
 		const analytics = params.get('a') === '1';
 		const marketing = params.get('m') === '1';
 		const timestamp = Number(params.get('ts') || NaN);
 		const expiresAt = Number(params.get('exp') || NaN);
 
 		if (!Number.isFinite(expiresAt)) return null;
-		if (expiresAt < now()) return null;
+		if (!Number.isFinite(timestamp) || expiresAt <= now() || expiresAt <= timestamp) return null;
 
 		return {
 			necessary: true,
 			analytics,
 			marketing,
 			version,
-			timestamp: Number.isFinite(timestamp) ? timestamp : now(),
+			timestamp,
 			expiresAt
 		};
 	} catch {
@@ -82,16 +84,7 @@ export function loadConsent(): CookieConsentPreferences | null {
 	if (typeof window === 'undefined') return null;
 	try {
 		const cookieValue = getCookieValue(COOKIE_CONSENT_COOKIE_NAME);
-		const fromCookie = parseConsentCookieValue(cookieValue);
-		if (fromCookie) return fromCookie;
-
-		const raw = window.localStorage.getItem(KEY);
-		if (!raw) return null;
-		const parsed = JSON.parse(raw) as CookieConsentPreferences;
-		if (!parsed || typeof parsed !== 'object') return null;
-		if (!parsed.version || !parsed.expiresAt) return null;
-		if (parsed.expiresAt < now()) return null;
-		return parsed;
+		return parseConsentCookieValue(cookieValue);
 	} catch {
 		return null;
 	}
@@ -100,54 +93,38 @@ export function loadConsent(): CookieConsentPreferences | null {
 function saveConsent(prefs: CookieConsentPreferences): void {
 	if (typeof window === 'undefined') return;
 	try {
-		window.localStorage.setItem(KEY, JSON.stringify(prefs));
-	} catch {
-		/* noop */
-	}
-	try {
 		setConsentCookie(prefs);
+		window.localStorage.removeItem('cookie-consent:v1');
+		window.localStorage.setItem('cookie-consent:changed', String(prefs.timestamp));
 	} catch {
 		/* noop */
 	}
-}
-
-export function acceptAll(): CookieConsentPreferences {
-	const prefs: CookieConsentPreferences = {
-		necessary: true,
-		analytics: true,
-		marketing: true,
-		version: VERSION,
-		timestamp: now(),
-		expiresAt: now() + daysToMs(TTL_DAYS)
-	};
-	saveConsent(prefs);
-	return prefs;
-}
-
-export function rejectAll(): CookieConsentPreferences {
-	const prefs: CookieConsentPreferences = {
-		necessary: true,
-		analytics: false,
-		marketing: false,
-		version: VERSION,
-		timestamp: now(),
-		expiresAt: now() + daysToMs(TTL_DAYS)
-	};
-	saveConsent(prefs);
-	return prefs;
 }
 
 export function savePreferences(
-	prefs: Omit<CookieConsentPreferences, 'version' | 'timestamp' | 'expiresAt' | 'necessary'>
+	prefs: Omit<CookieConsentPreferences, 'version' | 'timestamp' | 'expiresAt' | 'necessary'>,
+	timestamp = now()
 ): CookieConsentPreferences {
 	const next: CookieConsentPreferences = {
 		necessary: true,
 		analytics: prefs.analytics,
 		marketing: prefs.marketing,
 		version: VERSION,
-		timestamp: now(),
-		expiresAt: now() + daysToMs(TTL_DAYS)
+		timestamp,
+		expiresAt: timestamp + daysToMs(TTL_DAYS)
 	};
 	saveConsent(next);
+	window.dispatchEvent(new Event('crone-cookie-consent'));
 	return next;
+}
+
+export const notice =
+	'Мы используем cookie для работы сайта, а с вашего согласия — для анализа посещаемости. Изменить выбор можно внизу страницы.';
+export function subscribeConsent(update: () => void) {
+	const events = ['storage', 'crone-cookie-consent', 'pageshow', 'focus'];
+	events.forEach(event => window.addEventListener(event, update));
+	return () => events.forEach(event => window.removeEventListener(event, update));
+}
+export function analyticsAllowed() {
+	return loadConsent()?.analytics === true;
 }

@@ -355,6 +355,14 @@ export function FeedbackForm({
 					)}
 				</div>
 			))}
+			<Link
+				href='/privacy-policy/'
+				target='_blank'
+				rel='noopener noreferrer'
+				className='w-fit text-sm text-brown underline underline-offset-2 hover:text-beige'
+			>
+				Политика обработки персональных данных
+			</Link>
 			{documents.isError && (
 				<p role='alert' className='text-sm text-red-700'>
 					Документы формы временно недоступны.{' '}

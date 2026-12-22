@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 
 import { FeedbackModal } from '@/components/common/FeedbackModal';
 import { FloatingFeedbackButton } from '@/components/common/FloatingFeedbackButton';
-import { CookieConsent } from '@/components/layout/CookieConsent';
+import { ConsentModeProvider, CookieConsent } from '@/components/layout/CookieConsent';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { YandexMetrika } from '@/components/layout/YandexMetrika';
@@ -14,7 +14,11 @@ import { Providers } from '@/providers/Providers';
 import { SITE_CONFIG, SITE_URL } from '@/config/site.config';
 
 import './globals.css';
-import { COOKIE_CONSENT_COOKIE_NAME, parseConsentCookieValue } from '@/lib/cookies/consent';
+import {
+	COOKIE_CONSENT_COOKIE_NAME,
+	consentMode,
+	parseConsentCookieValue
+} from '@/lib/cookies/consent';
 
 const manrope = Manrope({
 	variable: '--font-manrope',
@@ -133,15 +137,17 @@ export default async function RootLayout({
 				) : null}
 			</head>
 			<body className='antialiased bg-beige'>
-				<YandexMetrika />
-				<Providers>
-					<Header />
-					{children}
-					<Footer />
-					<FloatingFeedbackButton />
-					<FeedbackModal />
-					<CookieConsent initialConsent={initialConsent} />
-				</Providers>
+				<ConsentModeProvider value={consentMode()}>
+					<YandexMetrika />
+					<Providers>
+						<Header />
+						{children}
+						<Footer />
+						<FloatingFeedbackButton />
+						<FeedbackModal />
+						<CookieConsent initialConsent={initialConsent} />
+					</Providers>
+				</ConsentModeProvider>
 			</body>
 		</html>
 	);

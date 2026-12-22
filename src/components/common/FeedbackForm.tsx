@@ -5,11 +5,12 @@ import { useQuery } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useId, useState } from 'react';
+import { useContext, useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import * as z from 'zod';
 
+import { ConsentModeContext } from '@/components/layout/CookieConsent';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
@@ -101,6 +102,7 @@ export function FeedbackForm({
 	showMessageField = true,
 	onSuccess
 }: FeedbackFormProps) {
+	const mode = useContext(ConsentModeContext);
 	const pathname = usePathname();
 	const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 	const [captchaVisible, setCaptchaVisible] = useState(false);
@@ -139,7 +141,7 @@ export function FeedbackForm({
 	const reachFeedbackGoal = () => {
 		if (process.env.NODE_ENV !== 'production') return;
 		if (typeof window === 'undefined') return;
-		if (!analyticsAllowed() || typeof window.ym !== 'function') return;
+		if (!analyticsAllowed(mode) || typeof window.ym !== 'function') return;
 
 		const raw = process.env.NEXT_PUBLIC_YM_ID;
 		if (!raw) return;
@@ -349,7 +351,10 @@ export function FeedbackForm({
 						</span>
 					</label>
 					{errors[field] && (
-						<span role='alert' className='pl-2 text-sm text-red-700'>
+						<span
+							role='alert'
+							className='pl-2 text-sm text-red-700'
+						>
 							{errors[field].message}
 						</span>
 					)}
@@ -364,16 +369,25 @@ export function FeedbackForm({
 				Политика обработки персональных данных
 			</Link>
 			{documents.isError && (
-				<p role='alert' className='text-sm text-red-700'>
+				<p
+					role='alert'
+					className='text-sm text-red-700'
+				>
 					Документы формы временно недоступны.{' '}
-					<button type='button' className='underline' onClick={() => void documents.refetch()}>
+					<button
+						type='button'
+						className='underline'
+						onClick={() => void documents.refetch()}
+					>
 						Повторить загрузку
 					</button>
 				</p>
 			)}
 			<Button
 				type='submit'
-				disabled={!documents.data || documents.isFetching || documents.isError || isSubmitting || isPending}
+				disabled={
+					!documents.data || documents.isFetching || documents.isError || isSubmitting || isPending
+				}
 				className='mt-2 md:mt-2.5 md:w-55'
 			>
 				{isSubmitting || isPending

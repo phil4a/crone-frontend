@@ -1,19 +1,30 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { Button } from '@/components/ui/Button';
 
 import {
+	type ConsentMode,
 	VERSION,
 	loadConsent,
-	notice,
+	notices,
 	savePreferences,
 	subscribeConsent
 } from '@/lib/cookies/consent';
 import type { CookieConsentPreferences } from '@/types/cookies.types';
 
+export const ConsentModeContext = createContext<ConsentMode>('opt-in');
+export function ConsentModeProvider({
+	value,
+	children
+}: {
+	value: ConsentMode;
+	children: React.ReactNode;
+}) {
+	return <ConsentModeContext.Provider value={value}>{children}</ConsentModeContext.Provider>;
+}
 export function CookieSettingsButton() {
 	return (
 		<button
@@ -31,6 +42,7 @@ export function CookieConsent({
 }: {
 	initialConsent: CookieConsentPreferences | null;
 }) {
+	const mode = useContext(ConsentModeContext);
 	const decided = useSyncExternalStore(
 		subscribeConsent,
 		() => Boolean(loadConsent()),
@@ -54,7 +66,11 @@ export function CookieConsent({
 				referrerPolicy: 'no-referrer',
 				keepalive: true,
 				signal: AbortSignal.timeout?.(6000),
-				headers: { 'x-analytics-choice': analytics ? 'yes' : 'no', 'x-notice-version': VERSION }
+				headers: {
+					'x-analytics-choice': analytics ? 'yes' : 'no',
+					'x-notice-version': VERSION,
+					'x-consent-mode': mode
+				}
 			});
 			if (analytics) {
 				const response = await receipt;
@@ -81,7 +97,7 @@ export function CookieConsent({
 			className='fixed inset-x-2 bottom-2 z-50 flex flex-wrap items-center justify-center gap-3 rounded-xl border border-light-beige bg-light-gray p-4 text-main md:inset-x-0 md:bottom-0 md:rounded-none'
 		>
 			<p className='text-sm md:max-w-[52%]'>
-				{notice}{' '}
+				{notices[mode]}{' '}
 				<Link
 					href='/cookies-policy/'
 					className='underline'
@@ -96,7 +112,7 @@ export function CookieConsent({
 				disabled={saving}
 				onClick={() => choose(true)}
 			>
-				Принять все cookie
+				Принять
 			</Button>
 			<Button
 				type='button'
@@ -105,7 +121,7 @@ export function CookieConsent({
 				disabled={saving}
 				onClick={() => choose(false)}
 			>
-				Только необходимые
+				Отклонить
 			</Button>
 			{error && <p role='alert'>Не удалось сохранить выбор. Повторите попытку.</p>}
 		</section>

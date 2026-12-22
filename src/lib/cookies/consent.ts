@@ -1,7 +1,14 @@
 import type { CookieConsentPreferences } from '@/types/cookies.types';
 
 export const COOKIE_CONSENT_COOKIE_NAME = 'crone_cookie_consent';
-export const VERSION = '2.0.0';
+export type ConsentMode = 'opt-in' | 'opt-out';
+export const VERSION = '3.0.1';
+const REFUSAL_KEY = 'cookie-consent:refusal';
+let temporaryRefusal = false;
+
+export function consentMode(): ConsentMode {
+	return process.env.METRIKA_CONSENT_MODE === 'opt-out' ? 'opt-out' : 'opt-in';
+}
 const TTL_DAYS = 365;
 
 function now(): number {
@@ -29,7 +36,7 @@ export function parseConsentCookieValue(
 	try {
 		const params = new URLSearchParams(value);
 		const version = params.get('v');
-		if (version !== VERSION) return null;
+		if (version !== VERSION && version !== '3.0.0' && version !== '2.0.0') return null;
 		const analytics = params.get('a') === '1';
 		const marketing = params.get('m') === '1';
 		const timestamp = Number(params.get('ts') || NaN);
@@ -82,18 +89,32 @@ function setConsentCookie(prefs: CookieConsentPreferences): void {
 
 export function loadConsent(): CookieConsentPreferences | null {
 	if (typeof window === 'undefined') return null;
+	let choice: CookieConsentPreferences | null = null;
 	try {
-		const cookieValue = getCookieValue(COOKIE_CONSENT_COOKIE_NAME);
-		return parseConsentCookieValue(cookieValue);
+		choice = parseConsentCookieValue(getCookieValue(COOKIE_CONSENT_COOKIE_NAME));
 	} catch {
-		return null;
+		// Cookies can be unavailable even when local storage is writable.
 	}
+	try {
+		const refusal = parseConsentCookieValue(window.localStorage.getItem(REFUSAL_KEY) ?? undefined);
+		if (refusal?.analytics === false && (!choice || refusal.timestamp >= choice.timestamp))
+			return refusal;
+	} catch {
+		// Use the browser cookie when local storage is blocked.
+	}
+	return choice;
 }
 
 function saveConsent(prefs: CookieConsentPreferences): void {
 	if (typeof window === 'undefined') return;
 	try {
 		setConsentCookie(prefs);
+	} catch {
+		// Still persist a refusal if cookies are disabled.
+	}
+	try {
+		if (prefs.analytics) window.localStorage.removeItem(REFUSAL_KEY);
+		else window.localStorage.setItem(REFUSAL_KEY, serializeConsentCookieValue(prefs));
 		window.localStorage.removeItem('cookie-consent:v1');
 		window.localStorage.setItem('cookie-consent:changed', String(prefs.timestamp));
 	} catch {
@@ -114,17 +135,49 @@ export function savePreferences(
 		expiresAt: timestamp + daysToMs(TTL_DAYS)
 	};
 	saveConsent(next);
+	temporaryRefusal = !prefs.analytics && loadConsent()?.analytics !== false;
+	if (!prefs.analytics) clearMetrikaData();
 	window.dispatchEvent(new Event('crone-cookie-consent'));
 	return next;
 }
 
-export const notice =
-	'Мы используем cookie для работы сайта, а с вашего согласия — для анализа посещаемости. Изменить выбор можно внизу страницы.';
+const notice =
+	'Мы используем cookie для работы сайта и анализа посещаемости. Вы можете изменить свой выбор в настройках cookie внизу страницы.';
+export const notices = { 'opt-in': notice, 'opt-out': notice };
 export function subscribeConsent(update: () => void) {
 	const events = ['storage', 'crone-cookie-consent', 'pageshow', 'focus'];
 	events.forEach(event => window.addEventListener(event, update));
 	return () => events.forEach(event => window.removeEventListener(event, update));
 }
-export function analyticsAllowed() {
-	return loadConsent()?.analytics === true;
+export function clearMetrikaData() {
+	try {
+		for (const item of document.cookie.split(';')) {
+			const name = item.split('=')[0].trim();
+			if (!/^_ym_[a-z0-9_-]+$/i.test(name)) continue;
+			const expired = name + '=; Max-Age=0; Path=/';
+			document.cookie = expired;
+			const labels = location.hostname.split('.');
+			while (labels.length > 1) {
+				document.cookie = expired + '; Domain=' + labels.join('.');
+				labels.shift();
+			}
+		}
+	} catch {
+		/* Cookie access is restricted. */
+	}
+	for (const storageName of ['localStorage', 'sessionStorage'] as const) {
+		try {
+			const storage = window[storageName];
+			for (const key of Object.keys(storage)) {
+				if (key.startsWith('_ym') || key.startsWith('crone_project_')) storage.removeItem(key);
+			}
+		} catch {
+			/* Storage access is restricted. */
+		}
+	}
+}
+export function analyticsAllowed(mode: ConsentMode) {
+	const choice = loadConsent();
+	if (temporaryRefusal) return false;
+	return choice?.analytics ?? mode === 'opt-out';
 }

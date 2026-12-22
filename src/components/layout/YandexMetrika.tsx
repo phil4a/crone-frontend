@@ -2,9 +2,16 @@
 
 import { usePathname, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
-import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useContext, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 
-import { analyticsAllowed, subscribeConsent } from '@/lib/cookies/consent';
+import { ConsentModeContext } from '@/components/layout/CookieConsent';
+
+import {
+	analyticsAllowed,
+	clearMetrikaData,
+	loadConsent,
+	subscribeConsent
+} from '@/lib/cookies/consent';
 
 declare global {
 	interface Window {
@@ -28,27 +35,28 @@ function getYandexMetrikaId(): number | null {
 
 export const YandexMetrika = () => {
 	const metrikaId = useMemo(() => getYandexMetrikaId(), []);
+	const mode = useContext(ConsentModeContext);
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
 	const lastTrackedUrlRef = useRef<string | null>(null);
 
-	const consent = useSyncExternalStore(subscribeConsent, analyticsAllowed, () => false);
+	const consent = useSyncExternalStore(
+		subscribeConsent,
+		() => analyticsAllowed(mode),
+		() => false
+	);
 	const enabled = consent && process.env.NODE_ENV === 'production' && Boolean(metrikaId);
 
 	useEffect(() => {
-		if (!enabled) return;
+		if (!enabled) {
+			if (loadConsent()?.analytics === false) clearMetrikaData();
+			return;
+		}
 		const stop = () => {
-			if (analyticsAllowed()) return;
-			try {
-				for (const key of [
-					PROJECT_VIEWS_SLUGS_KEY,
-					PROJECT_3_PAGES_GOAL_SENT_KEY,
-					PROJECT_3_PAGES_GOAL_PENDING_KEY
-				])
-					sessionStorage.removeItem(key);
-			} finally {
-				window.location.reload();
-			}
+			if (analyticsAllowed(mode)) return;
+			window.ym?.(metrikaId, 'destruct');
+			clearMetrikaData();
+			if (mode === 'opt-in' || loadConsent()?.analytics === false) window.location.reload();
 		};
 		const unsubscribe = subscribeConsent(stop);
 		const timer = setInterval(stop, 60000);
@@ -57,7 +65,7 @@ export const YandexMetrika = () => {
 			unsubscribe();
 			clearInterval(timer);
 		};
-	}, [enabled]);
+	}, [enabled, mode, metrikaId]);
 	const currentUrl = useMemo(() => {
 		const query = searchParams?.toString();
 		return query ? `${pathname}?${query}` : pathname;
@@ -70,7 +78,7 @@ export const YandexMetrika = () => {
 		const tryFireGoal = () => {
 			if (sessionStorage.getItem(PROJECT_3_PAGES_GOAL_SENT_KEY) === '1') return;
 			if (sessionStorage.getItem(PROJECT_3_PAGES_GOAL_PENDING_KEY) !== '1') return;
-			if (!analyticsAllowed() || typeof window.ym !== 'function') return;
+			if (!analyticsAllowed(mode) || typeof window.ym !== 'function') return;
 
 			window.ym(metrikaId, 'reachGoal', 'project_3_pages');
 			sessionStorage.setItem(PROJECT_3_PAGES_GOAL_SENT_KEY, '1');
@@ -104,7 +112,7 @@ export const YandexMetrika = () => {
 		} catch {
 			return;
 		}
-	}, [enabled, metrikaId, pathname]);
+	}, [enabled, metrikaId, pathname, mode]);
 
 	useEffect(() => {
 		if (!enabled || !metrikaId) return;
@@ -114,11 +122,11 @@ export const YandexMetrika = () => {
 			return;
 		}
 		if (lastTrackedUrlRef.current === currentUrl) return;
-		if (!analyticsAllowed() || typeof window.ym !== 'function') return;
+		if (!analyticsAllowed(mode) || typeof window.ym !== 'function') return;
 
 		lastTrackedUrlRef.current = currentUrl;
 		window.ym(metrikaId, 'hit', currentUrl);
-	}, [currentUrl, enabled, metrikaId]);
+	}, [currentUrl, enabled, metrikaId, mode]);
 
 	if (!enabled || !metrikaId) return null;
 

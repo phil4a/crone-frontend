@@ -89,9 +89,10 @@ export async function proxy(req: NextRequest) {
 			return NextResponse.next();
 		}
 		const target = match[1] === 'articles' ? redirects[slug.toLowerCase()] : undefined;
-		if (target) {
+		if (target || (match[1] === 'articles' && ['GET', 'HEAD'].includes(req.method) && req.nextUrl.searchParams.has('category'))) {
 			const url = req.nextUrl.clone();
-			url.pathname = PREFIX + target;
+			if (target) url.pathname = PREFIX + target;
+			url.searchParams.delete('category');
 			return NextResponse.redirect(url, 301);
 		}
 	}

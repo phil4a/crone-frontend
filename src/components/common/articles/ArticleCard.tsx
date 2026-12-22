@@ -14,9 +14,7 @@ interface ArticleCardProps {
 }
 
 export function ArticleCard({ article }: ArticleCardProps) {
-	const articleUrl = `/articles/${article.slug}${
-		article.category ? `?category=${article.category.slug}` : ''
-	}`;
+	const articleUrl = `/articles/${encodeURIComponent(article.slug)}`;
 
 	return (
 		<article className='flex flex-col h-full bg-white rounded-lg border border-brown/20 overflow-hidden group'>

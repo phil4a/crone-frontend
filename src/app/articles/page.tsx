@@ -1,3 +1,4 @@
+import { ArticlesLayout } from '@/components/features/articles/ArticlesLayout';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
@@ -79,7 +80,7 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
 	const title =
 		data?.category?.children?.nodes?.find(node => node?.slug === category)?.name || 'Все статьи';
 	return (
-		<>
+		<ArticlesLayout>
 			<Breadcrumbs
 				items={[
 					{ label: 'Статьи', href: '/articles' },
@@ -97,6 +98,6 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
 			<Suspense fallback={<div className='h-screen' />}>
 				<ArticlesContent />
 			</Suspense>
-		</>
+		</ArticlesLayout>
 	);
 }

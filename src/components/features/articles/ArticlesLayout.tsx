@@ -4,7 +4,7 @@ import { ArticlesSidebar } from '@/components/features/articles/ArticlesSidebar'
 import { HeaderThemeObserver } from '@/components/layout/HeaderThemeObserver';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
 
-export default function Layout({ children }: PropsWithChildren<unknown>) {
+export function ArticlesLayout({ children, category }: PropsWithChildren<{ category?: string | null }>) {
 	return (
 		<main className='pt-38 pb-27 container  min-h-screen'>
 			<HeaderThemeObserver theme='light' />
@@ -25,7 +25,7 @@ export default function Layout({ children }: PropsWithChildren<unknown>) {
 							</div>
 						}
 					>
-						<ArticlesSidebar className='sticky top-26' />
+						<ArticlesSidebar category={category} className='sticky top-26' />
 					</Suspense>
 				</div>
 

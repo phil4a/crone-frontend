@@ -11,11 +11,12 @@ import { cn } from '@/lib/utils';
 
 interface ArticlesSidebarProps {
 	className?: string;
+	category?: string | null;
 }
 
-export function ArticlesSidebar({ className }: ArticlesSidebarProps) {
+export function ArticlesSidebar({ className, category }: ArticlesSidebarProps) {
 	const searchParams = useSearchParams();
-	const currentCategory = searchParams.get('category');
+	const currentCategory = category === undefined ? searchParams.get('category') : category;
 	const { categories, isLoading } = useArticleCategories();
 
 	return (
@@ -42,7 +43,7 @@ export function ArticlesSidebar({ className }: ArticlesSidebarProps) {
 				{categories?.map(category => (
 					<li key={category.slug}>
 						<Link
-							href={`/articles?category=${category.slug}`}
+							href={`/articles?category=${encodeURIComponent(category.slug)}`}
 							className={cn(
 								'text-lg uppercase tracking-wider transition-colors hover:text-beige',
 								currentCategory === category.slug ? 'text-beige font-bold' : 'text-gray-500'

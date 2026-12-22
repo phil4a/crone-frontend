@@ -1,3 +1,5 @@
+import { htmlToDOM, type Element } from 'html-react-parser';
+import { ArticlesLayout } from '@/components/features/articles/ArticlesLayout';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
@@ -17,6 +19,29 @@ function decodeArticleSlug(slug: string): string {
 	} catch {
 		return slug;
 	}
+}
+
+type HtmlChild = Element['children'][number];
+
+function plainText(nodes: readonly HtmlChild[]): string {
+	return nodes.map(node => {
+		if (node.type === 'text') return node.data;
+		if (node.type === 'tag') return plainText(node.children) + (node.name === 'br' ? ' ' : '');
+		return '';
+	}).join('');
+}
+
+function fallbackDescription(shortDescription?: string | null, content?: string | null) {
+	const normalize = (html: string) => plainText(htmlToDOM(html)).replace(/\s+/g, ' ').trim();
+	const shortText = normalize(shortDescription ?? '');
+	const paragraph = shortText || Array.from((content ?? '').matchAll(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/gi))
+		.map(match => normalize(match[1]))
+		.find(Boolean);
+	const text = paragraph || normalize(content ?? '');
+	if (text.length <= 160) return text || undefined;
+	const prefix = text.slice(0, 159);
+	const wordBoundary = prefix.lastIndexOf(' ');
+	return (wordBoundary > 0 ? prefix.slice(0, wordBoundary) : prefix) + '?';
 }
 
 export const revalidate = 86400;
@@ -45,10 +70,11 @@ export async function generateMetadata({ params }: TPageSlugProp): Promise<Metad
 		};
 	}
 
+	const path = `/articles/${encodeURIComponent(slug)}`;
 	return {
-		alternates: markdownAlternates(`/articles/${encodeURIComponent(slug)}`),
+		alternates: markdownAlternates(path, { canonical: path }),
 		title: post.seo?.title || post.title,
-		description: post.seo?.metaDesc || ''
+		description: post.seo?.metaDesc?.trim() || fallbackDescription(post.articlesField?.shortDescription, post.content)
 	};
 }
 
@@ -63,5 +89,9 @@ export default async function ArticlePage({ params }: TPageSlugProp) {
 
 	const article = transformGraphQLArticle(post);
 
-	return <ArticleDetail article={article} />;
+	return (
+		<ArticlesLayout category={article.category?.slug ?? null}>
+			<ArticleDetail article={article} />
+		</ArticlesLayout>
+	);
 }

@@ -4,13 +4,16 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { markdownAlternates } from '@/lib/markdown/metadata';
+import { siteOrigin } from '@/lib/markdown/urls';
 import { ArticleDetail } from '@/components/features/articles/ArticleDetail';
+import { SITE_CONFIG } from '@/config/site.config';
 
 import { client } from '@/api/graphql';
 
 import { GetAllArticleSlugsDocument, GetAllArticleSlugsQuery } from '@/graphql/generated';
 import { loadArticle } from '@/lib/content-loaders';
 import { transformGraphQLArticle } from '@/lib/transformers';
+import { getProxiedUrl } from '@/lib/utils';
 import { TPageSlugProp } from '@/types/page.types';
 
 function decodeArticleSlug(slug: string): string {
@@ -47,6 +50,18 @@ function fallbackDescription(shortDescription?: string | null, content?: string 
 export const revalidate = 86400;
 export const dynamic = 'force-static';
 
+function articleImageUrl(source?: string | null): string {
+	const fallback = new URL('/images/home/fs-pc.jpg', siteOrigin).href;
+	if (!source?.trim()) return fallback;
+
+	try {
+		const url = new URL(getProxiedUrl(source), siteOrigin);
+		return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : fallback;
+	} catch {
+		return fallback;
+	}
+}
+
 export async function generateStaticParams() {
 	const { posts } = await client.request<GetAllArticleSlugsQuery>(GetAllArticleSlugsDocument);
 
@@ -71,10 +86,29 @@ export async function generateMetadata({ params }: TPageSlugProp): Promise<Metad
 	}
 
 	const path = `/articles/${encodeURIComponent(slug)}`;
+	const title = post.seo?.title?.trim() || post.title || 'Статья';
+	const description = post.seo?.metaDesc?.trim() || fallbackDescription(post.articlesField?.shortDescription, post.content);
+	const images = [articleImageUrl(post.featuredImage?.node?.sourceUrl)];
+
 	return {
 		alternates: markdownAlternates(path, { canonical: path }),
-		title: post.seo?.title || post.title,
-		description: post.seo?.metaDesc?.trim() || fallbackDescription(post.articlesField?.shortDescription, post.content)
+		title,
+		description,
+		openGraph: {
+			type: 'article',
+			url: new URL(path, siteOrigin),
+			siteName: SITE_CONFIG.name,
+			locale: 'ru_RU',
+			title,
+			description,
+			images
+		},
+		twitter: {
+			card: 'summary_large_image',
+			title,
+			description,
+			images
+		}
 	};
 }
 
